@@ -282,8 +282,8 @@ export default function EventAdminBudgets() {
                 &times;
               </button>
             </div>
-            <form onSubmit={handleAddCategorySubmit}>
-              <div className="ea-modal-body">
+            <form onSubmit={handleAddCategorySubmit} style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, overflow: 'hidden' }}>
+              <div className="ea-modal-body" style={{ flex: 1, minHeight: 0, overflowY: 'auto', WebkitOverflowScrolling: 'touch' }}>
                 <div className="ea-form-group">
                   <label className="ea-form-label">Category Name *</label>
                   <input

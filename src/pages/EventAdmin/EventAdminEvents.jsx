@@ -667,8 +667,8 @@ export default function EventAdminEvents() {
                 &times;
               </button>
             </div>
-            <form onSubmit={handleCreateSubmit}>
-              <div className="ea-modal-body">
+            <form onSubmit={handleCreateSubmit} style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, overflow: 'hidden' }}>
+              <div className="ea-modal-body" style={{ flex: 1, minHeight: 0, overflowY: 'auto', WebkitOverflowScrolling: 'touch' }}>
                 <div className="ea-form-group">
                   <label className="ea-form-label">Event Name *</label>
                   <input
@@ -847,8 +847,8 @@ export default function EventAdminEvents() {
                 &times;
               </button>
             </div>
-            <form onSubmit={handleExpenseSubmit}>
-              <div className="ea-modal-body">
+            <form onSubmit={handleExpenseSubmit} style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, overflow: 'hidden' }}>
+              <div className="ea-modal-body" style={{ flex: 1, minHeight: 0, overflowY: 'auto', WebkitOverflowScrolling: 'touch' }}>
                 <div className="ea-form-group">
                   <label className="ea-form-label">Expense Title / Item *</label>
                   <input
