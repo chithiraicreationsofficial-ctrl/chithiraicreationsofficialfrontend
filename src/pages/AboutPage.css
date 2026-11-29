@@ -5,7 +5,7 @@
   min-height: 100vh;
   position: relative;
   overflow-x: hidden;
-  font-family: 'Poppins', sans-serif;
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
 }
 
 .about-canvas-bg {
@@ -236,7 +236,7 @@
   color: #ffd700;
   line-height: 1;
   margin-bottom: 8px;
-  font-family: 'Poppins', sans-serif;
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
   text-shadow: 0 2px 15px rgba(255, 215, 0, 0.4);
 }
 
