@@ -24,9 +24,13 @@
 .ea-layout {
   display: flex;
   min-height: 100vh;
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
   background-color: var(--ea-gray-100);
   color: var(--ea-dark);
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  box-sizing: border-box;
 }
 
 /* Sidebar */
@@ -181,6 +185,9 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
+  width: calc(100% - var(--ea-sidebar-width));
+  max-width: 100vw;
+  box-sizing: border-box;
 }
 
 /* Top Navbar */
@@ -259,6 +266,9 @@
 .ea-content {
   padding: 24px;
   flex: 1;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 /* KPI Cards Grid */
@@ -631,7 +641,84 @@
   z-index: 95;
 }
 
-/* Mobile Responsiveness for Tablets and Handhelds */
+/* ========================================================
+   RESPONSIVE UTILITIES & HELPER CLASSES
+   ======================================================== */
+.ea-modal-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+@media (max-width: 580px) {
+  .ea-modal-grid-2 {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+}
+
+.ea-pending-share-card {
+  margin-top: 10px;
+  background: #e0e7ff;
+  padding: 12px 14px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ea-charts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 20px;
+  margin-bottom: 24px;
+  width: 100%;
+}
+@media (max-width: 768px) {
+  .ea-charts-grid {
+    grid-template-columns: 1fr !important;
+    gap: 16px;
+  }
+}
+
+.ea-budgets-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+@media (max-width: 640px) {
+  .ea-budgets-toolbar {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .ea-budgets-toolbar select {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  .ea-budgets-toolbar-btns {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+  }
+  .ea-budgets-toolbar-btns .ea-btn-primary {
+    flex: 1;
+    justify-content: center;
+  }
+}
+
+/* ========================================================
+   GLOBAL OVERFLOW & VIEWPORT DEFENSE FOR ALL MOBILE BROWSERS
+   ======================================================== */
+html, body, #root {
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
+/* Mobile Responsiveness for Tablets and Handhelds (max-width: 992px) */
 @media (max-width: 992px) {
   .ea-sidebar {
     transform: translateX(-100%);
@@ -643,6 +730,8 @@
   }
   .ea-main {
     margin-left: 0;
+    width: 100%;
+    max-width: 100vw;
   }
   .ea-hamburger-btn {
     display: inline-flex !important;
@@ -651,12 +740,15 @@
     padding: 0 16px;
   }
   .ea-content {
-    padding: 18px 16px;
+    padding: 16px 14px;
+    width: 100%;
+    max-width: 100vw;
   }
 }
 
-/* Deep Optimization for all iPhone Models (iPhone 16 Pro Max 440px, iPhone 16/15/14 393px, iPhone SE/Mini 375px) */
-@media (max-width: 480px) {
+/* Deep Optimization for all iPhone Models
+   (iPhone 16 Pro Max 440px, iPhone 16/15/14 393px, iPhone 13/12/mini 375px) */
+@media (max-width: 640px) {
   .ea-navbar {
     height: auto;
     min-height: 60px;
@@ -664,17 +756,24 @@
     flex-direction: column;
     align-items: stretch;
     gap: 8px;
+    width: 100%;
+    box-sizing: border-box;
   }
 
   .ea-navbar-left {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-start;
     align-items: center;
+    gap: 10px;
     width: 100%;
   }
 
   .ea-page-title h3 {
     font-size: 1.05rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin: 0;
   }
 
   .ea-navbar-right {
@@ -683,28 +782,42 @@
     align-items: center;
     gap: 6px;
     width: 100%;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
   }
 
   .ea-live-fund-pill {
     font-size: 0.72rem;
     padding: 4px 8px;
+    white-space: nowrap;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .ea-live-fund-pill strong {
-    font-size: 0.85rem;
+    font-size: 0.84rem;
+  }
+
+  .ea-navbar-right .ea-btn-sm {
+    font-size: 0.72rem;
+    padding: 5px 8px;
+    white-space: nowrap;
   }
 
   .ea-btn-logout {
     padding: 5px 8px;
     font-size: 0.75rem;
+    white-space: nowrap;
   }
 
   .ea-content {
     padding: 12px 10px;
+    width: 100%;
+    max-width: 100vw;
   }
 
-  /* Single column stack for all cards */
+  /* Single column stack for all KPI cards */
   .ea-kpi-grid {
     grid-template-columns: 1fr !important;
     gap: 10px;
@@ -726,22 +839,28 @@
     font-size: 1.28rem;
   }
 
-  /* Modals full fit on iPhone */
+  /* Centered, scroll-safe Modals for iOS */
   .ea-modal-backdrop {
-    padding: 8px;
-    align-items: flex-end;
+    padding: 12px;
+    align-items: center;
+    justify-content: center;
+    z-index: 1050;
   }
 
   .ea-modal {
     width: 100% !important;
-    max-width: 100% !important;
-    max-height: 90vh;
-    border-radius: 18px 18px 0 0;
-    margin: 0;
+    max-width: 500px !important;
+    max-height: calc(100dvh - 32px) !important;
+    max-height: calc(100vh - 32px);
+    border-radius: 16px !important;
+    margin: auto;
+    display: flex;
+    flex-direction: column;
   }
 
   .ea-modal-header {
     padding: 14px 16px;
+    flex-shrink: 0;
   }
 
   .ea-modal-header h4 {
@@ -750,12 +869,16 @@
 
   .ea-modal-body {
     padding: 14px 16px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    flex: 1;
   }
 
   .ea-modal-footer {
     padding: 12px 16px;
     flex-direction: column-reverse;
     gap: 8px;
+    flex-shrink: 0;
   }
 
   .ea-modal-footer button {
@@ -765,7 +888,7 @@
     font-size: 0.88rem;
   }
 
-  /* Prevent Safari input auto-zoom on iOS */
+  /* Prevent Safari input auto-zoom on iOS (minimum 16px) */
   .ea-form-control {
     font-size: 16px !important;
     padding: 10px 12px;
@@ -776,11 +899,13 @@
     min-height: 44px;
   }
 
-  /* Table touch horizontal scroll */
+  /* Table touch horizontal scroll with smooth swipe */
   .ea-table-responsive {
     -webkit-overflow-scrolling: touch;
     overflow-x: auto;
     border-radius: 8px;
+    width: 100%;
+    max-width: 100%;
   }
 
   .ea-table th, .ea-table td {
@@ -796,5 +921,6 @@
     gap: 6px;
     padding-bottom: 4px;
     -webkit-overflow-scrolling: touch;
+    width: 100%;
   }
 }

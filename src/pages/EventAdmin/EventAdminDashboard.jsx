@@ -178,7 +178,7 @@ export default function EventAdminDashboard() {
       {/* ========================================================
           CHARTS & VISUAL ANALYTICS
           ======================================================== */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(450px, 1fr))', gap: '20px', marginBottom: '24px' }}>
+      <div className="ea-charts-grid">
         {/* Income vs Expense by Event */}
         <div className="ea-card">
           <div className="ea-card-header">
@@ -284,7 +284,7 @@ export default function EventAdminDashboard() {
       {/* ========================================================
           PENDING APPROVALS & RECENT ACTIVITIES
           ======================================================== */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(450px, 1fr))', gap: '20px' }}>
+      <div className="ea-charts-grid">
         {/* Pending Expenses for Approval */}
         <div className="ea-card">
           <div className="ea-card-header">

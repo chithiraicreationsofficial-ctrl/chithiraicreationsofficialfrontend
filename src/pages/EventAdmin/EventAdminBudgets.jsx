@@ -108,10 +108,10 @@ export default function EventAdminBudgets() {
           </p>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <div className="ea-budgets-toolbar">
           <select
             className="ea-form-control"
-            style={{ width: 'auto', fontWeight: '700', minWidth: '240px' }}
+            style={{ fontWeight: '700', flex: '1 1 220px', minWidth: '0' }}
             value={selectedEventId}
             onChange={(e) => setSelectedEventId(e.target.value)}
           >
@@ -122,12 +122,14 @@ export default function EventAdminBudgets() {
             ))}
           </select>
 
-          <button onClick={() => fetchBudgetDetails(selectedEventId)} className="ea-btn ea-btn-secondary" title="Refresh">
-            <FiRefreshCw />
-          </button>
-          <button onClick={() => setShowAddCatModal(true)} className="ea-btn ea-btn-primary">
-            <FiPlus /> Add Budget Category
-          </button>
+          <div className="ea-budgets-toolbar-btns">
+            <button onClick={() => fetchBudgetDetails(selectedEventId)} className="ea-btn ea-btn-secondary" title="Refresh">
+              <FiRefreshCw />
+            </button>
+            <button onClick={() => setShowAddCatModal(true)} className="ea-btn ea-btn-primary">
+              <FiPlus /> Add Budget Category
+            </button>
+          </div>
         </div>
       </div>
 

@@ -9,6 +9,46 @@ import { toast } from 'react-hot-toast';
 import { eventService } from '../../services/eventMgmtService';
 import './EventAdmin.css';
 
+export const TAMIL_NADU_CITIES = [
+  'Madurai',
+  'Chennai',
+  'Coimbatore',
+  'Tiruchirappalli (Trichy)',
+  'Salem',
+  'Tirunelveli',
+  'Tiruppur',
+  'Erode',
+  'Vellore',
+  'Thanjavur',
+  'Dindigul',
+  'Thoothukudi (Tuticorin)',
+  'Nagercoil (Kanyakumari)',
+  'Kanchipuram',
+  'Karur',
+  'Cuddalore',
+  'Sivaganga',
+  'Virudhunagar',
+  'Villupuram',
+  'Namakkal',
+  'Pudukkottai',
+  'Nagapattinam',
+  'Theni',
+  'Ramanathapuram',
+  'Dharmapuri',
+  'Krishnagiri',
+  'Nilgiris (Ooty)',
+  'Ariyalur',
+  'Perambalur',
+  'Tiruvannamalai',
+  'Tiruvallur',
+  'Ranipet',
+  'Tenkasi',
+  'Tirupathur',
+  'Chengalpattu',
+  'Kallakurichi',
+  'Mayiladuthurai'
+];
+
 export default function EventAdminEvents() {
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -42,7 +82,7 @@ export default function EventAdminEvents() {
     category: 'Cultural & Culinary',
     eventDate: '',
     venue: '',
-    location: '',
+    location: 'Madurai',
     estimatedBudget: '500000',
     expectedSponsorship: '300000',
     coordinatorName: 'Super Admin',
@@ -156,7 +196,7 @@ export default function EventAdminEvents() {
           category: 'Cultural & Culinary',
           eventDate: '',
           venue: '',
-          location: '',
+          location: 'Madurai',
           estimatedBudget: '500000',
           expectedSponsorship: '300000',
           coordinatorName: 'Super Admin',
@@ -243,7 +283,10 @@ export default function EventAdminEvents() {
         <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
           {events.length > 0 && (
             <button
-              onClick={() => setShowDeleteAllConfirm(true)}
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowDeleteAllConfirm(true);
+              }}
               className="ea-btn ea-btn-danger"
               style={{ background: '#fee2e2', color: '#dc2626', border: '1px solid #fca5a5' }}
             >
@@ -412,7 +455,10 @@ export default function EventAdminEvents() {
                             </button>
                             <button
                               type="button"
-                              onClick={() => setDeleteSingleEventTarget({ id: ev.id, name: ev.name })}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setDeleteSingleEventTarget({ id: ev.id, name: ev.name });
+                              }}
                               className="ea-btn-delete-sleek"
                               title={`Delete ${ev.name}`}
                             >
@@ -635,7 +681,7 @@ export default function EventAdminEvents() {
                   />
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                <div className="ea-modal-grid-2">
                   <div className="ea-form-group">
                     <label className="ea-form-label">Category *</label>
                     <select
@@ -663,13 +709,13 @@ export default function EventAdminEvents() {
                   </div>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                <div className="ea-modal-grid-2">
                   <div className="ea-form-group">
                     <label className="ea-form-label">Venue *</label>
                     <input
                       type="text"
                       className="ea-form-control"
-                      placeholder="e.g. Chennai Trade Centre"
+                      placeholder="e.g. Chennai Trade Centre or Raja Muthiah Mandram"
                       value={formData.venue}
                       onChange={(e) => setFormData({ ...formData, venue: e.target.value })}
                       required
@@ -677,14 +723,19 @@ export default function EventAdminEvents() {
                   </div>
 
                   <div className="ea-form-group">
-                    <label className="ea-form-label">Location / City *</label>
-                    <input
-                      type="text"
+                    <label className="ea-form-label">Location / City (Tamil Nadu) *</label>
+                    <select
                       className="ea-form-control"
-                      placeholder="e.g. Chennai, Tamil Nadu"
                       value={formData.location}
                       onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                    />
+                      required
+                    >
+                      {TAMIL_NADU_CITIES.map((city) => (
+                        <option key={city} value={city}>
+                          {city} {city === 'Madurai' ? '📍 (Default)' : ''}
+                        </option>
+                      ))}
+                    </select>
                   </div>
                 </div>
 
@@ -699,7 +750,7 @@ export default function EventAdminEvents() {
                     💰 Budget & Financial Allocation Plan
                   </div>
 
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                  <div className="ea-modal-grid-2">
                     <div className="ea-form-group">
                       <label className="ea-form-label" style={{ fontWeight: '700' }}>
                         Estimated Total Budget (₹) *
@@ -732,24 +783,16 @@ export default function EventAdminEvents() {
                   </div>
 
                   {/* Auto-Calculated Partner Share Amount */}
-                  <div style={{
-                    marginTop: '10px',
-                    background: '#e0e7ff',
-                    padding: '10px 14px',
-                    borderRadius: '8px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between'
-                  }}>
+                  <div className="ea-pending-share-card">
                     <div>
-                      <strong style={{ color: '#3730a3', fontSize: '0.88rem' }}>
+                      <strong style={{ color: '#3730a3', fontSize: '0.88rem', display: 'block' }}>
                         👥 Pending Partner Share Amount:
                       </strong>
-                      <div style={{ fontSize: '0.75rem', color: '#4338ca' }}>
-                        (₹{estBudgetNum.toLocaleString('en-IN')} Budget − ₹{sponsorBudgetNum.toLocaleString('en-IN')} Sponsor = ₹{calculatedPartnerShare.toLocaleString('en-IN')})
+                      <div style={{ fontSize: '0.75rem', color: '#4338ca', marginTop: '2px' }}>
+                        (₹{estBudgetNum.toLocaleString('en-IN')} Budget − ₹{sponsorBudgetNum.toLocaleString('en-IN')} Sponsor)
                       </div>
                     </div>
-                    <div style={{ fontSize: '1.25rem', fontWeight: '800', color: '#3730a3' }}>
+                    <div style={{ fontSize: '1.28rem', fontWeight: '800', color: '#3730a3' }}>
                       ₹{calculatedPartnerShare.toLocaleString('en-IN')}
                     </div>
                   </div>

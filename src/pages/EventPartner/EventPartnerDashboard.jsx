@@ -164,7 +164,7 @@ export default function EventPartnerDashboard() {
       </div>
 
       {/* Two Column Layout: My Events & My Submitted Expenses */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(450px, 1fr))', gap: '20px', marginBottom: '24px' }}>
+      <div className="ea-charts-grid">
         {/* My Events */}
         <div className="ea-card">
           <div className="ea-card-header">

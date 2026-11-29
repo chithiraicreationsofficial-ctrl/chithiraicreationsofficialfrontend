@@ -68,10 +68,10 @@ export default function EventPartnerBudgets() {
           </p>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <div className="ea-budgets-toolbar">
           <select
             className="ea-form-control"
-            style={{ width: 'auto', fontWeight: '700' }}
+            style={{ fontWeight: '700', flex: '1 1 200px', minWidth: '0' }}
             value={selectedEventId}
             onChange={(e) => setSelectedEventId(e.target.value)}
           >
