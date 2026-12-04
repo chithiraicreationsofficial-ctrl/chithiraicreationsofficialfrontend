@@ -134,7 +134,13 @@ export default function EventsPage() {
                     <span>📅 Date: <strong>31 Dec 2026</strong></span>
                     <span>📍 Venue: <strong>Party Hall, Madurai</strong></span>
                     <span>🔥 Track Record: <strong>700+ Walk-ins (2026)</strong></span>
-                    <span>🎟️ Passes: <strong>Registration Open Soon!</strong></span>
+                    <span>🎟️ Passes: <strong>Registration Open Soon! (Kids 4–10 Free • ₹1,999 | 10+: ₹1,800 | 20+: ₹1,700)</strong></span>
+                    <span>
+                      📞 Booking Inquiry:{" "}
+                      <a href="tel:+917010240042" style={{ color: "#f7d05b", fontWeight: 800, textDecoration: "none" }}>
+                        +91 70102 40042
+                      </a>
+                    </span>
                   </div>
 
                   <div className="live-card-actions">

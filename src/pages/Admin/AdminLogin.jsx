@@ -77,20 +77,6 @@ const AdminLogin = () => {
         </div>
 
         <form onSubmit={handleLogin} className="admin-login-form">
-          <div className="quick-login-chips">
-            <button
-              type="button"
-              className="quick-chip-btn"
-              onClick={() => {
-                setEmail("chef@chitricreations.com");
-                setPassword("chef@123!");
-                setError("");
-              }}
-            >
-              👨‍🍳 1-Tap Fill Chef Login
-            </button>
-          </div>
-
           <div className="form-group">
             <label htmlFor="email">Email / Username</label>
             <input
@@ -99,7 +85,7 @@ const AdminLogin = () => {
               id="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="e.g. chef@chitricreations.com"
+              placeholder="Enter your email"
               className={error ? "error" : ""}
               disabled={isLoading}
               required
@@ -145,10 +131,6 @@ const AdminLogin = () => {
           <button type="submit" className="login-btn" disabled={isLoading}>
             {isLoading ? "Signing in..." : "Sign In to Admin Portal"}
           </button>
-
-          <div className="login-help">
-            <p>Chef Login: <strong>chef@chitricreations.com</strong> &bull; Password: <strong>chef@123!</strong></p>
-          </div>
         </form>
 
         <div className="admin-login-info">

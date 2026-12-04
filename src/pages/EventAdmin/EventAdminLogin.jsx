@@ -7,8 +7,8 @@ import './EventAdmin.css';
 
 export default function EventAdminLogin() {
   const navigate = useNavigate();
-  const [email, setEmail] = useState('superadmin@chitricreations.com');
-  const [password, setPassword] = useState('SuperAdmin123!');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e) => {
@@ -34,12 +34,6 @@ export default function EventAdminLogin() {
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleQuickFill = () => {
-    setEmail('superadmin@chitricreations.com');
-    setPassword('SuperAdmin123!');
-    toast.success('Super Admin demo credentials filled!');
   };
 
   return (
@@ -103,7 +97,7 @@ export default function EventAdminLogin() {
                   style={{ paddingLeft: '38px' }}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="superadmin@chitricreations.com"
+                  placeholder="Enter your email"
                   required
                 />
               </div>
@@ -140,26 +134,6 @@ export default function EventAdminLogin() {
               {loading ? 'Authenticating...' : <>Sign In to Super Admin <FiArrowRight /></>}
             </button>
           </form>
-
-          {/* Quick Demo Fill */}
-          <div style={{ marginTop: '20px', paddingTop: '16px', borderTop: '1px solid #f1f5f9', textAlign: 'center' }}>
-            <button
-              type="button"
-              onClick={handleQuickFill}
-              style={{
-                background: '#f8fafc',
-                border: '1px solid #cbd5e1',
-                padding: '7px 14px',
-                borderRadius: '8px',
-                fontSize: '0.8rem',
-                fontWeight: '600',
-                color: '#4f46e5',
-                cursor: 'pointer'
-              }}
-            >
-              ⚡ 1-Click Fill Super Admin Credentials
-            </button>
-          </div>
 
           <div style={{ marginTop: '20px', textAlign: 'center', fontSize: '0.82rem', color: '#64748b' }}>
             Are you one of the 10 Partners?{' '}

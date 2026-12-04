@@ -7,23 +7,9 @@ import '../EventAdmin/EventAdmin.css';
 
 export default function EventPartnerLogin() {
   const navigate = useNavigate();
-  const [loginId, setLoginId] = useState('partner1@chitricreations.com');
-  const [password, setPassword] = useState('Partner123!');
+  const [loginId, setLoginId] = useState('');
+  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-
-  // 10 Partners presets
-  const partnerPresets = [
-    { code: 'PARTNER-01', name: 'Anand Kumar', email: 'partner1@chitricreations.com', role: 'Managing Partner' },
-    { code: 'PARTNER-02', name: 'Priya Sundaram', email: 'partner2@chitricreations.com', role: 'Finance Partner' },
-    { code: 'PARTNER-03', name: 'Rajesh Kannan', email: 'partner3@chitricreations.com', role: 'Operations Partner' },
-    { code: 'PARTNER-04', name: 'Divya Bharathi', email: 'partner4@chitricreations.com', role: 'Marketing Partner' },
-    { code: 'PARTNER-05', name: 'Karthik Raja', email: 'partner5@chitricreations.com', role: 'Sponsorship Partner' },
-    { code: 'PARTNER-06', name: 'Meenakshi Iyer', email: 'partner6@chitricreations.com', role: 'Logistics Partner' },
-    { code: 'PARTNER-07', name: 'Vignesh Waran', email: 'partner7@chitricreations.com', role: 'Venue Partner' },
-    { code: 'PARTNER-08', name: 'Sneha Reddy', email: 'partner8@chitricreations.com', role: 'Hospitality Partner' },
-    { code: 'PARTNER-09', name: 'Suresh Babu', email: 'partner9@chitricreations.com', role: 'Vendor Partner' },
-    { code: 'PARTNER-10', name: 'Kripa Shankari', email: 'partner10@chitricreations.com', role: 'Creative Partner' },
-  ];
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -48,12 +34,6 @@ export default function EventPartnerLogin() {
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleSelectPartnerPreset = (p) => {
-    setLoginId(p.email);
-    setPassword('Partner123!');
-    toast.success(`Selected ${p.name} (${p.code})`);
   };
 
   return (
@@ -108,7 +88,7 @@ export default function EventPartnerLogin() {
         <div style={{ padding: '28px' }}>
           <form onSubmit={handleSubmit}>
             <div className="ea-form-group">
-              <label className="ea-form-label">Partner Email / Code (e.g. PARTNER-01)</label>
+              <label className="ea-form-label">Partner Email / Code</label>
               <div style={{ position: 'relative' }}>
                 <FiUser style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }} />
                 <input
@@ -117,7 +97,7 @@ export default function EventPartnerLogin() {
                   style={{ paddingLeft: '38px' }}
                   value={loginId}
                   onChange={(e) => setLoginId(e.target.value)}
-                  placeholder="partner1@chitricreations.com or PARTNER-01"
+                  placeholder="Enter partner email or code"
                   required
                 />
               </div>
@@ -154,35 +134,6 @@ export default function EventPartnerLogin() {
               {loading ? 'Signing in...' : <>Sign In to Partner Portal <FiArrowRight /></>}
             </button>
           </form>
-
-          {/* 1-Click Fast Partner Switcher for Testing */}
-          <div style={{ marginTop: '20px', paddingTop: '16px', borderTop: '1px solid #f1f5f9' }}>
-            <span style={{ fontSize: '0.74rem', fontWeight: '800', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: '8px' }}>
-              ⚡ 1-Click Select Any Partner to Test:
-            </span>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px' }}>
-              {partnerPresets.slice(0, 6).map((p) => (
-                <button
-                  key={p.code}
-                  type="button"
-                  onClick={() => handleSelectPartnerPreset(p)}
-                  style={{
-                    background: loginId === p.email ? '#ecfdf5' : '#f8fafc',
-                    borderColor: loginId === p.email ? '#10b981' : '#cbd5e1',
-                    border: '1px solid',
-                    borderRadius: '7px',
-                    padding: '5px 8px',
-                    textAlign: 'left',
-                    fontSize: '0.74rem',
-                    cursor: 'pointer'
-                  }}
-                >
-                  <strong style={{ color: '#0f172a', display: 'block' }}>{p.name}</strong>
-                  <span style={{ color: '#059669' }}>{p.code}</span>
-                </button>
-              ))}
-            </div>
-          </div>
 
           <div style={{ marginTop: '20px', textAlign: 'center', fontSize: '0.82rem', color: '#64748b' }}>
             Are you the Super Admin?{' '}
