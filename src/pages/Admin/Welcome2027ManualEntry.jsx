@@ -4,6 +4,7 @@ import { toast } from "react-hot-toast";
 import {
   FiCheckCircle,
   FiDownload,
+  FiImage,
   FiList,
   FiMail,
   FiPercent,
@@ -11,8 +12,10 @@ import {
   FiRefreshCw,
   FiSend,
   FiTag,
+  FiUpload,
   FiUser,
   FiUsers,
+  FiX,
 } from "react-icons/fi";
 import { welcome2027API } from "../../services/apiService";
 import "./Welcome2027.css";
@@ -51,6 +54,30 @@ export default function Welcome2027ManualEntry() {
   const [submitting, setSubmitting] = useState(false);
   const [createdBooking, setCreatedBooking] = useState(null);
   const [resendingEmail, setResendingEmail] = useState(false);
+  const [upiFile, setUpiFile] = useState(null);
+  const [upiPreviewUrl, setUpiPreviewUrl] = useState("");
+
+  const handleUpiFileChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please select an image file (JPG, PNG, WEBP)");
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error("Screenshot file must be under 10MB");
+      return;
+    }
+    if (upiPreviewUrl) URL.revokeObjectURL(upiPreviewUrl);
+    setUpiFile(file);
+    setUpiPreviewUrl(URL.createObjectURL(file));
+  };
+
+  const clearUpiFile = () => {
+    if (upiPreviewUrl) URL.revokeObjectURL(upiPreviewUrl);
+    setUpiFile(null);
+    setUpiPreviewUrl("");
+  };
 
   // Authoritative Welcome 2027 Pricing Rules:
   // Kids (Age 4-10) = Free (₹0)
@@ -234,9 +261,14 @@ export default function Welcome2027ManualEntry() {
       return;
     }
 
+    if (form.paymentMethod === "UPI" && !upiFile) {
+      toast.error("Please upload the UPI payment screenshot");
+      return;
+    }
+
     setSubmitting(true);
     try {
-      const payload = {
+      const payloadObj = {
         name: form.name.trim(),
         email: form.email.trim().toLowerCase(),
         phone: cleanPhone,
@@ -254,7 +286,17 @@ export default function Welcome2027ManualEntry() {
         sendEmail: form.sendEmail,
       };
 
-      const res = await welcome2027API.createRegistration(payload);
+      let requestPayload = payloadObj;
+      if (form.paymentMethod === "UPI" && upiFile) {
+        const fd = new FormData();
+        Object.entries(payloadObj).forEach(([k, v]) => {
+          if (v !== null && v !== undefined) fd.append(k, String(v));
+        });
+        fd.append("paymentScreenshot", upiFile);
+        requestPayload = fd;
+      }
+
+      const res = await welcome2027API.createRegistration(requestPayload);
       if (res.data?.success) {
         const booking = res.data.data?.booking;
         setCreatedBooking(booking);
@@ -266,7 +308,8 @@ export default function Welcome2027ManualEntry() {
           toast.success(`Booking ${booking?.booking_id} created!`);
         }
 
-        // Reset guest contact fields for fast consecutive counter entry while preserving GST preset
+        // Reset guest contact fields & UPI proof for fast consecutive counter entry
+        clearUpiFile();
         setForm((prev) => ({
           ...prev,
           name: "",
@@ -652,6 +695,83 @@ export default function Welcome2027ManualEntry() {
               />
             </div>
           </div>
+
+          {form.paymentMethod === "UPI" && (
+            <div
+              className="w27-field"
+              style={{
+                background: "#f8fafc",
+                border: "1.5px dashed #b91c48",
+                borderRadius: "12px",
+                padding: "14px",
+              }}
+            >
+              <label>
+                <span>
+                  <FiImage /> UPI Payment Screenshot <span className="w27-req">*</span>
+                </span>
+                <span className="w27-badge w27-badge-crimson">Required for UPI</span>
+              </label>
+
+              {!upiPreviewUrl ? (
+                <label
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: "6px",
+                    padding: "18px 12px",
+                    background: "#ffffff",
+                    borderRadius: "10px",
+                    border: "1px solid #cbd5e1",
+                    cursor: "pointer",
+                    color: "#475569",
+                    fontSize: "0.85rem",
+                  }}
+                >
+                  <FiUpload size={22} color="#b91c48" />
+                  <strong>Click to Upload UPI Payment Screenshot</strong>
+                  <span style={{ fontSize: "0.75rem", color: "#64748b" }}>JPG, PNG, WEBP (max 10MB)</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleUpiFileChange}
+                    style={{ display: "none" }}
+                  />
+                </label>
+              ) : (
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "12px",
+                    background: "#ffffff",
+                    padding: "10px",
+                    borderRadius: "10px",
+                    border: "1px solid #cbd5e1",
+                  }}
+                >
+                  <img
+                    src={upiPreviewUrl}
+                    alt="UPI Payment Proof Preview"
+                    style={{ width: "68px", height: "68px", objectFit: "cover", borderRadius: "8px", border: "1px solid #e2e8f0" }}
+                  />
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontWeight: 700, fontSize: "0.84rem", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                      {upiFile?.name}
+                    </div>
+                    <div style={{ fontSize: "0.75rem", color: "#64748b" }}>
+                      {upiFile ? `${Math.round(upiFile.size / 1024)} KB` : ""}
+                    </div>
+                  </div>
+                  <button type="button" className="w27-btn w27-btn-danger-outline w27-btn-sm" onClick={clearUpiFile}>
+                    <FiX /> Remove
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
 
           <div className="w27-field">
             <label>Counter Notes (Optional)</label>

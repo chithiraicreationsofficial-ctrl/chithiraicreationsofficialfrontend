@@ -8,6 +8,8 @@ const API_BASE_URL =
     ? "https://api.chithiraicreations.in/api"
     : "http://localhost:8000/api");
 
+export const API_ORIGIN = API_BASE_URL.replace(/\/api\/?$/, "");
+
 
 // Create axios instance
 const api = axios.create({

@@ -12,7 +12,7 @@ import {
   FiSearch,
   FiTrash2,
 } from "react-icons/fi";
-import { welcome2027API } from "../../services/apiService";
+import { API_ORIGIN, welcome2027API } from "../../services/apiService";
 import "./Welcome2027.css";
 
 const formatINR = (val) =>
@@ -567,6 +567,19 @@ export default function Welcome2027Registrations() {
                         <div style={{ fontSize: "0.72rem", color: row.total_remaining > 0 ? "#b45309" : "#15803d", fontWeight: 700 }}>
                           {row.total_remaining > 0 ? `Rem: ${row.total_remaining}` : "All Entered"}
                         </div>
+                        {row.payment_screenshot && (
+                          <button
+                            type="button"
+                            className="w27-btn w27-btn-secondary w27-btn-sm"
+                            style={{ padding: "3px 8px", fontSize: "0.72rem" }}
+                            onClick={() => {
+                              setSelectedBooking(row);
+                              setEmailOverride(row.email || "");
+                            }}
+                          >
+                            🖼️ UPI Proof
+                          </button>
+                        )}
                       </div>
                     </td>
 
@@ -757,6 +770,26 @@ export default function Welcome2027Registrations() {
                 <strong>Gate Entry Progress:</strong> {selectedBooking.total_entered || 0} / {selectedBooking.total_headcount} Entered ({selectedBooking.total_remaining ?? selectedBooking.total_headcount} Remaining)
               </div>
               {selectedBooking.notes && <div><strong>Notes:</strong> {selectedBooking.notes}</div>}
+              {selectedBooking.payment_screenshot && (
+                <div style={{ marginTop: "10px", paddingTop: "10px", borderTop: "1px dashed #cbd5e1" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
+                    <strong>UPI Payment Screenshot:</strong>
+                    <a
+                      href={`${API_ORIGIN}${selectedBooking.payment_screenshot}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ fontSize: "0.78rem", fontWeight: 700, color: "#4f46e5" }}
+                    >
+                      Open Full Image ↗
+                    </a>
+                  </div>
+                  <img
+                    src={`${API_ORIGIN}${selectedBooking.payment_screenshot}`}
+                    alt="UPI Payment Receipt"
+                    style={{ maxWidth: "100%", maxHeight: "220px", borderRadius: "10px", border: "1px solid #cbd5e1", objectFit: "contain", display: "block" }}
+                  />
+                </div>
+              )}
               {selectedBooking.entry_logs_parsed?.length > 0 && (
                 <div style={{ marginTop: "8px", paddingTop: "8px", borderTop: "1px dashed #cbd5e1" }}>
                   <strong>Entry Waves:</strong>
