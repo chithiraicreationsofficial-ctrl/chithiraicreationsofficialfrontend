@@ -608,6 +608,18 @@
   color: #dcfce7 !important;
 }
 
+.inquiry-phone-pill.bulk-highlight {
+  background: linear-gradient(135deg, #c21d4b 0%, #9b0d38 100%);
+  color: #fff7e6 !important;
+  border: 2px solid var(--ram-gold);
+}
+
+.btn-register-soon-pill.bulk-variant {
+  background: linear-gradient(135deg, #f7d05b 0%, #e6a915 100%);
+  color: #29060a !important;
+  border: 2px solid #fff7e6;
+}
+
 .inquiry-phone-pill:hover,
 .inquiry-wa-pill:hover {
   transform: translateY(-2px);

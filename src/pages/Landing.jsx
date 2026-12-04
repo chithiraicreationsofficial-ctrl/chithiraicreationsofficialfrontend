@@ -60,13 +60,13 @@ export default function Landing() {
 
   const handleRegisterSoonClick = () => {
     toast(
-      "🎟️ Registration Open Soon! Call or WhatsApp +91 70102 40042 for pass & group booking inquiries.",
+      "🎟️ Bookings Open! Call +91 70102 40042 for regular bookings or +91 81899 86901 for Bulk Bookings.",
       {
         icon: "🐂",
         duration: 4500,
       }
     );
-    const el = document.getElementById("ticket-prices") || document.getElementById("newyear-countdown");
+    const el = document.getElementById("newyear-countdown") || document.getElementById("contact-details");
     if (el) el.scrollIntoView({ behavior: "smooth" });
   };
 
@@ -119,17 +119,25 @@ export default function Landing() {
     { label: "Event Date", value: "31 Dec 2026" },
     { label: "Venue", value: "Party Hall, Madurai" },
     {
-      label: "Ticket Prices",
-      value: "Kids (4–10): FREE • Individual (11+): ₹1,999 • Group 10+: ₹1,800 • Group 20+: ₹1,700",
-    },
-    {
-      label: "Booking Inquiry (Call / WhatsApp)",
+      label: "Bookings Open (Call / WhatsApp)",
       value: (
         <span className="d-inline-flex flex-wrap align-items-center gap-3">
           <a href="tel:+917010240042">📞 +91 70102 40042</a>
           <span>•</span>
           <a href="https://wa.me/917010240042" target="_blank" rel="noopener noreferrer">
             WhatsApp Inquiry
+          </a>
+        </span>
+      ),
+    },
+    {
+      label: "Special Bulk Booking",
+      value: (
+        <span className="d-inline-flex flex-wrap align-items-center gap-3">
+          <a href="tel:+918189986901">📞 +91 81899 86901</a>
+          <span>•</span>
+          <a href="https://wa.me/918189986901" target="_blank" rel="noopener noreferrer">
+            Bulk WhatsApp
           </a>
         </span>
       ),
@@ -243,9 +251,9 @@ export default function Landing() {
                 <span className="hero-ram-title-line-2 marquee-title-serif">maame</span>
               </h1>
 
-              {/* Up & Down Bouncing "THE NEW YEAR • REGISTRATION OPEN SOON" Pill */}
+              {/* Up & Down Bouncing "THE NEW YEAR • BOOKINGS OPEN" Pill */}
               <div className="up-down-float-badge crimson-variant mb-3">
-                <FaTicket /> The New Year 2027 • Registration Open Soon!
+                <FaTicket /> The New Year 2027 • Bookings Open!
               </div>
 
               {/* 3 Gold Highlight Stat Pills */}
@@ -275,11 +283,8 @@ export default function Landing() {
                   onClick={handleRegisterSoonClick}
                   className="btn-register-soon-pill"
                 >
-                  <FaTicket /> Registration Open Soon
+                  <FaTicket /> Bookings Open
                 </button>
-                <a href="#ticket-prices" className="btn-gold-outline">
-                  <FaTicket /> Ticket Prices
-                </a>
                 <a href="#the-event" className="btn-gold-outline">
                   <IoSparkles /> Explore Event
                 </a>
@@ -290,14 +295,17 @@ export default function Landing() {
 
               {/* Highlighted Booking Inquiry Contact Bar */}
               <div className="hero-booking-inquiry-bar" data-aos="fade-up" data-aos-delay="320">
-                <span className="inquiry-status-badge">🎟️ Registration Open Soon</span>
-                <span className="inquiry-text">📞 Registration &amp; Booking Inquiry:</span>
+                <span className="inquiry-status-badge">🎟️ Bookings Open</span>
+                <span className="inquiry-text">📞 Bookings &amp; Special Bulk Inquiry:</span>
                 <div className="inquiry-contact-links">
                   <a href="tel:+917010240042" className="inquiry-phone-pill">
-                    <FaPhone /> +91 70102 40042
+                    <FaPhone /> Bookings: +91 70102 40042
+                  </a>
+                  <a href="tel:+918189986901" className="inquiry-phone-pill bulk-highlight">
+                    <FaPhone /> Bulk Booking: +91 81899 86901
                   </a>
                   <a
-                    href="https://wa.me/917010240042?text=Hi%20Chithirai%20Creations!%20I%20would%20like%20to%20inquire%20about%20Ready%20Ah%20Maame%20Welcome%202027%20passes."
+                    href="https://wa.me/917010240042?text=Hi%20Chithirai%20Creations!%20I%20would%20like%20to%20book%20Ready%20Ah%20Maame%20Welcome%202027%20passes."
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inquiry-wa-pill"
@@ -317,15 +325,19 @@ export default function Landing() {
                   <small>VENUE</small>
                   <strong>Party Hall, Madurai</strong>
                 </div>
-                <div className="meta-strip-col">
-                  <small>PASSES FROM</small>
-                  <strong>₹1,700 • Kids FREE</strong>
-                </div>
                 <div className="meta-strip-col highlight-inquiry-col">
-                  <small>REGISTER INQUIRY NO.</small>
+                  <small>BOOKINGS OPEN</small>
                   <strong>
                     <a href="tel:+917010240042" style={{ textDecoration: "none" }}>
                       📞 +91 70102 40042
+                    </a>
+                  </strong>
+                </div>
+                <div className="meta-strip-col highlight-inquiry-col">
+                  <small>BULK BOOKING</small>
+                  <strong>
+                    <a href="tel:+918189986901" style={{ textDecoration: "none" }}>
+                      📞 +91 81899 86901
                     </a>
                   </strong>
                 </div>
@@ -409,111 +421,7 @@ export default function Landing() {
       </section>
 
       {/* ========================================================
-          SECTION 3: TICKET PRICES & BOOKING INQUIRY
-          ======================================================== */}
-      <section className="ticket-pricing-section" id="ticket-prices">
-        <div className="container position-relative" style={{ zIndex: 2 }}>
-          <div className="section-header-center" data-aos="fade-up">
-            <span className="marquee-pill-badge">
-              🎟️ PASSES &amp; GROUP PRICING • REGISTRATION OPEN SOON
-            </span>
-            <h2 className="marquee-title-serif mt-2">
-              Welcome 2027 Ticket Prices
-            </h2>
-            <p className="section-lead-text">
-              Choose individual or group passes for Madurai&apos;s{" "}
-              <strong>100% Non-Alcoholic New Year Vibe Party</strong> — includes Live VJ &amp; DJ,
-              High-Fun Activities, Unlimited Non-Veg Food, Buzzer Gamer &amp; Neon Glasses!
-            </p>
-          </div>
-
-          <div className="ticket-pricing-grid-4" data-aos="fade-up" data-aos-delay="120">
-            <div className="pricing-tier-card kids-tier">
-              <span className="pricing-tier-tag">KIDS SPECIAL</span>
-              <h3>Kids (Age 4 – 10)</h3>
-              <div className="pricing-amount-row">
-                <span className="pricing-currency">₹0</span>
-                <span className="pricing-unit">/ FREE ENTRY</span>
-              </div>
-              <p className="pricing-desc">
-                Complimentary entry for children aged 4 to 10 years with attending family/adult pass holders.
-              </p>
-              <div className="pricing-meta-chip">👶 Age 4 – 10 Years Free</div>
-            </div>
-
-            <div className="pricing-tier-card">
-              <span className="pricing-tier-tag">STANDARD PASS</span>
-              <h3>Individual (Age 11+)</h3>
-              <div className="pricing-amount-row">
-                <span className="pricing-currency">₹1,999</span>
-                <span className="pricing-unit">/ Ticket</span>
-              </div>
-              <p className="pricing-desc">
-                Single &amp; small bookings (1 to 9 paid tickets). Full access to VJ, DJ, games &amp; Unlimited Dinner.
-              </p>
-              <div className="pricing-meta-chip">🎫 1 – 9 Paid Tickets</div>
-            </div>
-
-            <div className="pricing-tier-card">
-              <span className="pricing-tier-tag">SAVE ₹199 / TICKET</span>
-              <h3>Group of 10+ People</h3>
-              <div className="pricing-amount-row">
-                <span className="pricing-currency">₹1,800</span>
-                <span className="pricing-unit">/ Ticket</span>
-              </div>
-              <p className="pricing-desc">
-                Special squad rate when booking 10 to 19 paid tickets (Age 11+) together in one group.
-              </p>
-              <div className="pricing-meta-chip">👥 10 – 19 Paid Tickets</div>
-            </div>
-
-            <div className="pricing-tier-card featured-best">
-              <span className="pricing-tier-tag gold-highlight">BEST VALUE • SAVE ₹299/TICKET</span>
-              <h3>Group of 20+ People</h3>
-              <div className="pricing-amount-row">
-                <span className="pricing-currency">₹1,700</span>
-                <span className="pricing-unit">/ Ticket</span>
-              </div>
-              <p className="pricing-desc">
-                Maximum group discount for large friends, college &amp; corporate squads of 20+ paid guests!
-              </p>
-              <div className="pricing-meta-chip">🔥 20+ Paid Tickets</div>
-            </div>
-          </div>
-
-          <div className="pricing-inquiry-banner" data-aos="zoom-in" data-aos-delay="180">
-            <div className="pricing-inquiry-copy">
-              <div className="pricing-inquiry-badge">🎟️ REGISTRATION OPEN SOON</div>
-              <h4>For Advance Booking, Corporate &amp; Group Pass Inquiries</h4>
-              <p>
-                Call or WhatsApp our Madurai booking desk at{" "}
-                <a href="tel:+917010240042" style={{ color: "#f7d05b", fontWeight: 900, textDecoration: "none" }}>
-                  +91 70102 40042
-                </a>.{" "}
-                <span style={{ opacity: 0.85 }}>
-                  (18% GST applicable on invoice • Strictly Non-Alcoholic • Non-Refundable)
-                </span>
-              </p>
-            </div>
-            <div className="pricing-inquiry-actions">
-              <a href="tel:+917010240042" className="btn-register-soon-pill">
-                <FaPhone /> Call +91 70102 40042
-              </a>
-              <a
-                href="https://wa.me/917010240042?text=Hi%20Chithirai%20Creations!%20I%20would%20like%20to%20inquire%20about%20Welcome%202027%20tickets%20and%20group%20pricing."
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-gold-outline"
-              >
-                <FaWhatsapp /> WhatsApp Inquiry
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ========================================================
-          SECTION 4: "THE NEW YEAR" COUNTDOWN & REGISTER INQUIRY
+          SECTION 3: "THE NEW YEAR" COUNTDOWN & BOOKINGS OPEN
           ======================================================== */}
       <section className="newyear-countdown-section" id="newyear-countdown">
         <div className="floating-neon-decor delay-2" style={{ top: "10%", right: "10%" }}>
@@ -522,14 +430,14 @@ export default function Landing() {
 
         <div className="container position-relative">
           <div className="newyear-split-grid">
-            {/* Left Side: Bouncing "The New Year / Register Open Soon" + Countdown */}
+            {/* Left Side: Bouncing "The New Year / Bookings Open" + Countdown */}
             <div className="newyear-spotlight-card" data-aos="fade-right">
               <div className="up-down-badges-row">
                 <span className="up-down-float-badge">
                   🎉 THE NEW YEAR • WELCOME 2027
                 </span>
                 <span className="up-down-float-badge crimson-variant">
-                  🎟️ REGISTER OPEN SOON!
+                  🎟️ BOOKINGS OPEN!
                 </span>
               </div>
 
@@ -539,12 +447,16 @@ export default function Landing() {
               <p style={{ color: "rgba(255,247,230,0.9)", fontSize: "1.02rem", lineHeight: 1.65, marginBottom: "16px" }}>
                 Madurai’s biggest <strong>100% Non-Alcoholic New Year Vibe Party</strong> is back on{" "}
                 <strong style={{ color: "#f7d05b" }}>31 December 2026</strong> at{" "}
-                <strong style={{ color: "#f7d05b" }}>Party Hall, Madurai</strong>. Passes &amp; online
-                registrations will open very soon — call{" "}
+                <strong style={{ color: "#f7d05b" }}>Party Hall, Madurai</strong>.{" "}
+                <strong style={{ color: "#f7d05b" }}>Bookings Open!</strong> Call{" "}
                 <a href="tel:+917010240042" style={{ color: "#f7d05b", fontWeight: 900, textDecoration: "none" }}>
                   +91 70102 40042
                 </a>{" "}
-                for bookings &amp; group slots!
+                for bookings or{" "}
+                <a href="tel:+918189986901" style={{ color: "#f7d05b", fontWeight: 900, textDecoration: "none" }}>
+                  +91 81899 86901
+                </a>{" "}
+                for special bulk bookings!
               </p>
 
               {/* Live Countdown to New Year's Eve 2026 */}
@@ -569,10 +481,13 @@ export default function Landing() {
 
               <div className="d-flex flex-wrap gap-3 align-items-center mt-3">
                 <a href="tel:+917010240042" className="btn-register-soon-pill">
-                  <FaPhone /> Register / Call +91 70102 40042
+                  <FaPhone /> Bookings: +91 70102 40042
+                </a>
+                <a href="tel:+918189986901" className="btn-register-soon-pill bulk-variant">
+                  <FaPhone /> Bulk Booking: +91 81899 86901
                 </a>
                 <a
-                  href="https://wa.me/917010240042?text=Hi%20Chithirai%20Creations!%20I%20want%20to%20inquire%20about%20Ready%20Ah%20Maame%20Welcome%202027%20passes."
+                  href="https://wa.me/917010240042?text=Hi%20Chithirai%20Creations!%20I%20want%20to%20book%20Ready%20Ah%20Maame%20Welcome%202027%20passes."
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn-gold-outline"
@@ -756,7 +671,10 @@ export default function Landing() {
 
           <div className="footer-social-row">
             <a href="tel:+917010240042" className="social-pill">
-              <FaPhone /> +91 70102 40042
+              <FaPhone /> Bookings: +91 70102 40042
+            </a>
+            <a href="tel:+918189986901" className="social-pill">
+              <FaPhone /> Bulk Booking: +91 81899 86901
             </a>
             <a
               href="https://www.instagram.com/chithirai.creations?igsh=ZG15MnZzbXU1bWZu"
