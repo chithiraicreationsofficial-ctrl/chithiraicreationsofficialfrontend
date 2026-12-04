@@ -1,9 +1,8 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Header from "./Header/Header";
 import NewYearThreeCanvas from "../components/NewYearThreeCanvas";
 import NeonGlassesIcon from "../components/NeonGlassesIcon";
 import { Link } from "react-router-dom";
-import { motion, useScroll, useSpring, useTransform } from "framer-motion";
 import { toast } from "react-hot-toast";
 import AOS from "aos";
 import "aos/dist/aos.css";
@@ -36,25 +35,6 @@ import {
 } from "react-icons/fa6";
 
 export default function Landing() {
-  const scrollStageRef = useRef(null);
-
-  // Single unified Bull scroll progress (0 at Hero top -> 1 when Countdown reaches right dock)
-  const { scrollYProgress } = useScroll({
-    target: scrollStageRef,
-    offset: ["start start", "end 592px"],
-  });
-
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 90,
-    damping: 22,
-    mass: 0.5,
-  });
-
-  // Left (Hero) -> smoothly glides Right (Countdown) as you scroll down
-  const bullLeft = useTransform(smoothProgress, [0.06, 0.68], ["0%", "100%"]);
-  const bullTranslateX = useTransform(smoothProgress, [0.06, 0.68], ["0%", "-100%"]);
-  const bullRotate = useTransform(smoothProgress, [0.06, 0.38, 0.68], [-3, 4, 0]);
-
   // Live countdown to Dec 31, 2026 18:00 IST
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, mins: 0, secs: 0 });
 
@@ -92,6 +72,16 @@ export default function Landing() {
 
   const eventFeatures = [
     {
+      icon: "🎤",
+      title: "VJ & DJ Night",
+      desc: "High-energy VJ hosting, DJ beats & vibe dance",
+    },
+    {
+      icon: "🎉",
+      title: "High-Fun Activities",
+      desc: "Interactive games & nonstop stage fun",
+    },
+    {
       icon: "🚫",
       title: "100% Non-Alcoholic",
       desc: "Safe, welcoming for all ages",
@@ -107,11 +97,6 @@ export default function Landing() {
       desc: "Kids, adults and seniors",
     },
     {
-      icon: "💃",
-      title: "DJ & Dance Team",
-      desc: "High-energy vibe dance",
-    },
-    {
       icon: "🎆",
       title: "DJ Lights & Shows",
       desc: "Concert-grade lighting",
@@ -123,13 +108,8 @@ export default function Landing() {
     },
     {
       icon: "🕶️",
-      title: "Neon Glasses",
-      desc: "Glowing party accessories",
-    },
-    {
-      icon: "🛡️",
-      title: "Safety & Security",
-      desc: "Venue supervision for guests",
+      title: "Neon Glasses & Security",
+      desc: "Glowing gear & safe venue supervision",
     },
   ];
 
@@ -182,59 +162,35 @@ export default function Landing() {
       </div>
 
       {/* ========================================================
-          ONE UNIFIED SCROLL STAGE: HERO + "THE NEW YEAR" COUNTDOWN
-          A single jumping Bull starts on the Left in Hero and glides
-          smoothly Left -> Right on scroll into Welcome 2027 below!
+          SECTION 1: HERO BANNER
           ======================================================== */}
-      <div ref={scrollStageRef} className="bull-scroll-stage-wrapper">
-        {/* Desktop Sticky Animated Single Bull (Strictly bounded to Hero + Countdown) */}
-        <div className="bull-track-layer">
-          <div className="bull-sticky-desktop-overlay">
-            <div className="container" style={{ position: "relative", height: "100%", display: "flex", alignItems: "flex-end" }}>
-              <div style={{ position: "relative", width: "100%", height: "440px" }}>
-                <motion.div
-                  className="bull-glide-actor"
-                  style={{
-                    position: "absolute",
-                    bottom: 0,
-                    left: bullLeft,
-                    x: bullTranslateX,
-                    rotate: bullRotate,
-                  }}
-                >
-                  <div style={{ position: "relative", display: "flex", justifyContent: "center" }}>
-                    <div className="bull-neon-aura" />
-                    <img
-                      src={bullMascotImg}
-                      alt="Ready Ah Maame Animated Bull Mascot"
-                      className="bull-mascot-cutout"
-                    />
-                  </div>
-                  <div className="bull-spotlight-ring" />
-                  <div className="up-down-float-badge" style={{ marginTop: "6px", fontSize: "0.75rem" }}>
-                    ✨ Welcome 2027 • Ready Ah Maame!
-                  </div>
-                </motion.div>
-              </div>
-            </div>
-          </div>
+      <section className="ram-hero-section">
+        <div className="floating-neon-decor" style={{ top: "14%", right: "7%" }}>
+          <NeonGlassesIcon variant="pink" size={84} />
+        </div>
+        <div className="floating-neon-decor delay-1" style={{ bottom: "14%", left: "4%" }}>
+          <NeonGlassesIcon variant="cyan" size={74} />
         </div>
 
-        {/* ========================================================
-            SECTION 1: HERO BANNER (PDF PAGE 1)
-            ======================================================== */}
-        <section className="ram-hero-section">
-          <div className="floating-neon-decor" style={{ top: "14%", right: "7%" }}>
-            <NeonGlassesIcon variant="pink" size={84} />
-          </div>
-          <div className="floating-neon-decor delay-1" style={{ bottom: "14%", left: "4%" }}>
-            <NeonGlassesIcon variant="cyan" size={74} />
-          </div>
-
-          <div className="container position-relative">
-            <div className="hero-split-grid">
-              {/* Desktop Left Spacer Reserved for the Single Jumping Bull */}
-              <div className="hero-bull-desktop-slot" aria-hidden="true" />
+        <div className="container position-relative">
+          <div className="hero-split-grid">
+            {/* Desktop Left Jumping Bull */}
+            <div className="hero-bull-desktop-slot">
+              <div className="bull-stage-card">
+                <div style={{ position: "relative", display: "flex", justifyContent: "center" }}>
+                  <div className="bull-neon-aura" />
+                  <img
+                    src={bullMascotImg}
+                    alt="Ready Ah Maame Animated Bull Mascot"
+                    className="bull-mascot-cutout"
+                  />
+                </div>
+                <div className="bull-spotlight-ring" />
+                <div className="up-down-float-badge" style={{ marginTop: "8px", fontSize: "0.78rem" }}>
+                  ✨ Welcome 2027 • Ready Ah Maame!
+                </div>
+              </div>
+            </div>
 
               {/* Mobile Single Jumping Bull (Displayed only on <992px screens) */}
               <div className="hero-bull-mobile-slot">
@@ -292,11 +248,11 @@ export default function Landing() {
                 <FaTicket /> The New Year 2027 • Registration Open Soon!
               </div>
 
-              {/* 3 Gold Highlight Stat Pills (PDF Page 1) */}
+              {/* 3 Gold Highlight Stat Pills */}
               <div className="hero-three-gold-pills" data-aos="fade-up" data-aos-delay="220">
                 <div className="gold-stat-pill">
-                  <strong>700+</strong>
-                  <span>walk-ins in 2026</span>
+                  <strong>VJ &amp; DJ</strong>
+                  <span>high-fun activities</span>
                 </div>
                 <div className="gold-stat-pill">
                   <strong>100%</strong>
@@ -332,10 +288,10 @@ export default function Landing() {
                 </Link>
               </div>
 
-              {/* Booking Inquiry Contact Bar */}
+              {/* Highlighted Booking Inquiry Contact Bar */}
               <div className="hero-booking-inquiry-bar" data-aos="fade-up" data-aos-delay="320">
                 <span className="inquiry-status-badge">🎟️ Registration Open Soon</span>
-                <span className="inquiry-text">Booking &amp; Group Inquiry:</span>
+                <span className="inquiry-text">📞 Registration &amp; Booking Inquiry:</span>
                 <div className="inquiry-contact-links">
                   <a href="tel:+917010240042" className="inquiry-phone-pill">
                     <FaPhone /> +91 70102 40042
@@ -351,7 +307,7 @@ export default function Landing() {
                 </div>
               </div>
 
-              {/* Bottom Event Meta Strip (PDF Page 1) */}
+              {/* Bottom Event Meta Strip */}
               <div className="hero-event-meta-strip" data-aos="fade-up" data-aos-delay="340">
                 <div className="meta-strip-col">
                   <small>EVENT DATE</small>
@@ -365,11 +321,11 @@ export default function Landing() {
                   <small>PASSES FROM</small>
                   <strong>₹1,700 • Kids FREE</strong>
                 </div>
-                <div className="meta-strip-col">
-                  <small>BOOKING INQUIRY</small>
+                <div className="meta-strip-col highlight-inquiry-col">
+                  <small>REGISTER INQUIRY NO.</small>
                   <strong>
-                    <a href="tel:+917010240042" style={{ color: "#ffffff", textDecoration: "none" }}>
-                      +91 70102 40042
+                    <a href="tel:+917010240042" style={{ textDecoration: "none" }}>
+                      📞 +91 70102 40042
                     </a>
                   </strong>
                 </div>
@@ -380,85 +336,80 @@ export default function Landing() {
       </section>
 
       {/* ========================================================
-          SECTION 2: "THE NEW YEAR" • REGISTRATION OPEN SOON
-          Scrolling below brings the Bull gliding smoothly Left -> Right
-          into the right side right beside the Countdown Card!
+          SECTION 2: THE EVENT & FEATURES (VJ, DJ & HIGH-FUN ACTIVITIES)
           ======================================================== */}
-      <section className="newyear-countdown-section" id="newyear-countdown">
-        <div className="floating-neon-decor delay-2" style={{ top: "10%", right: "10%" }}>
-          <NeonGlassesIcon variant="cyan" size={72} />
+      <section className="the-event-section" id="the-event">
+        <div className="floating-neon-decor" style={{ top: "8%", right: "6%" }}>
+          <NeonGlassesIcon variant="pink" size={82} />
+        </div>
+        <div className="floating-neon-decor delay-1" style={{ bottom: "12%", left: "5%" }}>
+          <NeonGlassesIcon variant="cyan" size={74} />
         </div>
 
-        <div className="container position-relative">
-          <div className="newyear-split-grid">
-            {/* Left Side: Bouncing "The New Year / Register Open Soon" + Countdown */}
-            <div className="newyear-spotlight-card" data-aos="fade-right">
-              <div className="up-down-badges-row">
-                <span className="up-down-float-badge">
-                  🎉 THE NEW YEAR • WELCOME 2027
-                </span>
-                <span className="up-down-float-badge crimson-variant">
-                  🎟️ REGISTER OPEN SOON!
-                </span>
+        <div className="container position-relative" style={{ zIndex: 2 }}>
+          <div className="event-intro-with-bull" data-aos="fade-up">
+            <div className="event-intro-text-col">
+              <div className="section-mini-pill">
+                <IoMusicalNotesOutline /> Chithirai Creations Presents
               </div>
-
-              <h2 className="marquee-title-serif" style={{ fontSize: "clamp(2rem, 4.2vw, 3.2rem)", marginBottom: "12px" }}>
-                Welcome 2027 in Style!
-              </h2>
-              <p style={{ color: "rgba(255,247,230,0.9)", fontSize: "1.02rem", lineHeight: 1.65, marginBottom: "16px" }}>
-                Madurai’s biggest <strong>100% Non-Alcoholic New Year Vibe Party</strong> is back on{" "}
-                <strong style={{ color: "#f7d05b" }}>31 December 2026</strong> at{" "}
-                <strong style={{ color: "#f7d05b" }}>Party Hall, Madurai</strong>. Passes &amp; online
-                registrations will open very soon — stay tuned or reach out to book group slots!
+              <h2 className="section-main-heading marquee-title-serif">The Event Features</h2>
+              <p className="section-lead-text" style={{ marginLeft: 0, textAlign: "left" }}>
+                A 100% non-alcoholic New Year vibe party for families, children, youngsters and senior guests —
+                packed with <strong style={{ color: "#f7d05b" }}>Live VJ, DJ &amp; High-Fun Activities</strong> all night long!
               </p>
-
-              {/* Live Countdown to New Year's Eve 2026 */}
-              <div className="countdown-grid-4">
-                <div className="countdown-box">
-                  <span>{String(timeLeft.days).padStart(2, "0")}</span>
-                  <small>Days</small>
-                </div>
-                <div className="countdown-box">
-                  <span>{String(timeLeft.hours).padStart(2, "0")}</span>
-                  <small>Hours</small>
-                </div>
-                <div className="countdown-box">
-                  <span>{String(timeLeft.mins).padStart(2, "0")}</span>
-                  <small>Minutes</small>
-                </div>
-                <div className="countdown-box">
-                  <span>{String(timeLeft.secs).padStart(2, "0")}</span>
-                  <small>Seconds</small>
-                </div>
-              </div>
-
-              <div className="d-flex flex-wrap gap-3 align-items-center mt-3">
-                <a href="tel:+917010240042" className="btn-register-soon-pill">
-                  <FaPhone /> Call +91 70102 40042
-                </a>
-                <a
-                  href="https://wa.me/917010240042?text=Hi%20Chithirai%20Creations!%20I%20want%20to%20inquire%20about%20Ready%20Ah%20Maame%20Welcome%202027%20passes."
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-gold-outline"
-                >
-                  <FaWhatsapp /> WhatsApp Inquiry
-                </a>
-                <span style={{ fontSize: "0.88rem", color: "#ffe484", fontWeight: 700 }}>
-                  <IoLocationOutline /> Party Hall, Madurai • 31 Dec 2026
-                </span>
-              </div>
             </div>
-
-              {/* Right Side Reserved Space for the Single Jumping Bull Landing on the Right */}
-              <div className="newyear-bull-desktop-slot" aria-hidden="true" />
+            <div className="section-bull-pedestal" data-aos="zoom-in">
+              <img
+                src={bullPointingImg}
+                alt="Ready Ah Maame Pointing Bull"
+                className="section-static-bull bull-pose-pointing"
+              />
+              <div className="static-bull-ground-glow" />
             </div>
           </div>
-        </section>
-      </div>
+
+          {/* 8 Highlight Features */}
+          <div className="event-features-grid-8">
+            {eventFeatures.map((feat, idx) => (
+              <div
+                key={idx}
+                className="event-feature-outline-card"
+                data-aos="fade-up"
+                data-aos-delay={(idx % 4) * 80}
+              >
+                <div className="feature-icon-circle">{feat.icon}</div>
+                <div className="feature-text-col">
+                  <h4>{feat.title}</h4>
+                  <p>{feat.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Featured Experience Zones */}
+          <div className="experience-zones-wrap">
+            <div className="zones-subhead" data-aos="fade-up">
+              FEATURED EXPERIENCE ZONES
+            </div>
+            <div className="experience-zones-grid">
+              <div className="gold-zone-card" data-aos="zoom-in" data-aos-delay="100">
+                <span className="zone-eyebrow">⚡ INTERACTIVE GAME</span>
+                <h3>Buzzer Gamer</h3>
+                <p>Wire-loop reflex challenge with sound and light buzzers.</p>
+              </div>
+
+              <div className="gold-zone-card" data-aos="zoom-in" data-aos-delay="200">
+                <span className="zone-eyebrow">🎈 FUN FOR CHILDREN</span>
+                <h3>Inflatable Play Zone</h3>
+                <p>Giant colourful slide and bounce arena, supervised.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* ========================================================
-          SECTION 2.5: TICKET PRICES & BOOKING INQUIRY
+          SECTION 3: TICKET PRICES & BOOKING INQUIRY
           ======================================================== */}
       <section className="ticket-pricing-section" id="ticket-prices">
         <div className="container position-relative" style={{ zIndex: 2 }}>
@@ -471,8 +422,8 @@ export default function Landing() {
             </h2>
             <p className="section-lead-text">
               Choose individual or group passes for Madurai&apos;s{" "}
-              <strong>100% Non-Alcoholic New Year Vibe Party</strong> — includes Unlimited Non-Veg
-              Food, Live DJ, Buzzer Gamer, Neon Glasses &amp; Entertainment Zones!
+              <strong>100% Non-Alcoholic New Year Vibe Party</strong> — includes Live VJ &amp; DJ,
+              High-Fun Activities, Unlimited Non-Veg Food, Buzzer Gamer &amp; Neon Glasses!
             </p>
           </div>
 
@@ -498,7 +449,7 @@ export default function Landing() {
                 <span className="pricing-unit">/ Ticket</span>
               </div>
               <p className="pricing-desc">
-                Single &amp; small bookings (1 to 9 paid tickets). Full access to DJ, games &amp; Unlimited Dinner.
+                Single &amp; small bookings (1 to 9 paid tickets). Full access to VJ, DJ, games &amp; Unlimited Dinner.
               </p>
               <div className="pricing-meta-chip">🎫 1 – 9 Paid Tickets</div>
             </div>
@@ -535,7 +486,10 @@ export default function Landing() {
               <div className="pricing-inquiry-badge">🎟️ REGISTRATION OPEN SOON</div>
               <h4>For Advance Booking, Corporate &amp; Group Pass Inquiries</h4>
               <p>
-                Contact our Madurai booking desk directly at <strong>+91 70102 40042</strong>.{" "}
+                Call or WhatsApp our Madurai booking desk at{" "}
+                <a href="tel:+917010240042" style={{ color: "#f7d05b", fontWeight: 900, textDecoration: "none" }}>
+                  +91 70102 40042
+                </a>.{" "}
                 <span style={{ opacity: 0.85 }}>
                   (18% GST applicable on invoice • Strictly Non-Alcoholic • Non-Refundable)
                 </span>
@@ -559,72 +513,93 @@ export default function Landing() {
       </section>
 
       {/* ========================================================
-          SECTION 3: THE EVENT & FEATURED EXPERIENCE ZONES (PDF PAGE 2)
+          SECTION 4: "THE NEW YEAR" COUNTDOWN & REGISTER INQUIRY
           ======================================================== */}
-      <section className="the-event-section" id="the-event">
-        <div className="floating-neon-decor" style={{ top: "8%", right: "6%" }}>
-          <NeonGlassesIcon variant="pink" size={82} />
-        </div>
-        <div className="floating-neon-decor delay-1" style={{ bottom: "12%", left: "5%" }}>
-          <NeonGlassesIcon variant="cyan" size={74} />
+      <section className="newyear-countdown-section" id="newyear-countdown">
+        <div className="floating-neon-decor delay-2" style={{ top: "10%", right: "10%" }}>
+          <NeonGlassesIcon variant="cyan" size={72} />
         </div>
 
-        <div className="container position-relative" style={{ zIndex: 2 }}>
-          <div className="event-intro-with-bull" data-aos="fade-up">
-            <div className="event-intro-text-col">
-              <div className="section-mini-pill">
-                <IoMusicalNotesOutline /> Chithirai Creations Presents
+        <div className="container position-relative">
+          <div className="newyear-split-grid">
+            {/* Left Side: Bouncing "The New Year / Register Open Soon" + Countdown */}
+            <div className="newyear-spotlight-card" data-aos="fade-right">
+              <div className="up-down-badges-row">
+                <span className="up-down-float-badge">
+                  🎉 THE NEW YEAR • WELCOME 2027
+                </span>
+                <span className="up-down-float-badge crimson-variant">
+                  🎟️ REGISTER OPEN SOON!
+                </span>
               </div>
-              <h2 className="section-main-heading marquee-title-serif">The Event</h2>
-              <p className="section-lead-text" style={{ marginLeft: 0, textAlign: "left" }}>
-                A 100% non-alcoholic New Year vibe party for families, children, youngsters and senior guests.
-                The 2026 edition recorded <strong style={{ color: "#f7d05b" }}>700+ walk-ins</strong>.
-              </p>
-            </div>
-            <div className="section-bull-pedestal" data-aos="zoom-in">
-              <img
-                src={bullPointingImg}
-                alt="Ready Ah Maame Pointing Bull"
-                className="section-static-bull bull-pose-pointing"
-              />
-              <div className="static-bull-ground-glow" />
-            </div>
-          </div>
 
-          {/* 8 Highlight Features from PDF Page 2 */}
-          <div className="event-features-grid-8">
-            {eventFeatures.map((feat, idx) => (
-              <div
-                key={idx}
-                className="event-feature-outline-card"
-                data-aos="fade-up"
-                data-aos-delay={(idx % 4) * 80}
-              >
-                <div className="feature-icon-circle">{feat.icon}</div>
-                <div className="feature-text-col">
-                  <h4>{feat.title}</h4>
-                  <p>{feat.desc}</p>
+              <h2 className="marquee-title-serif" style={{ fontSize: "clamp(2rem, 4.2vw, 3.2rem)", marginBottom: "12px" }}>
+                Welcome 2027 in Style!
+              </h2>
+              <p style={{ color: "rgba(255,247,230,0.9)", fontSize: "1.02rem", lineHeight: 1.65, marginBottom: "16px" }}>
+                Madurai’s biggest <strong>100% Non-Alcoholic New Year Vibe Party</strong> is back on{" "}
+                <strong style={{ color: "#f7d05b" }}>31 December 2026</strong> at{" "}
+                <strong style={{ color: "#f7d05b" }}>Party Hall, Madurai</strong>. Passes &amp; online
+                registrations will open very soon — call{" "}
+                <a href="tel:+917010240042" style={{ color: "#f7d05b", fontWeight: 900, textDecoration: "none" }}>
+                  +91 70102 40042
+                </a>{" "}
+                for bookings &amp; group slots!
+              </p>
+
+              {/* Live Countdown to New Year's Eve 2026 */}
+              <div className="countdown-grid-4">
+                <div className="countdown-box">
+                  <span>{String(timeLeft.days).padStart(2, "0")}</span>
+                  <small>Days</small>
+                </div>
+                <div className="countdown-box">
+                  <span>{String(timeLeft.hours).padStart(2, "0")}</span>
+                  <small>Hours</small>
+                </div>
+                <div className="countdown-box">
+                  <span>{String(timeLeft.mins).padStart(2, "0")}</span>
+                  <small>Minutes</small>
+                </div>
+                <div className="countdown-box">
+                  <span>{String(timeLeft.secs).padStart(2, "0")}</span>
+                  <small>Seconds</small>
                 </div>
               </div>
-            ))}
-          </div>
 
-          {/* Featured Experience Zones */}
-          <div className="experience-zones-wrap">
-            <div className="zones-subhead" data-aos="fade-up">
-              FEATURED EXPERIENCE ZONES
-            </div>
-            <div className="experience-zones-grid">
-              <div className="gold-zone-card" data-aos="zoom-in" data-aos-delay="100">
-                <span className="zone-eyebrow">⚡ INTERACTIVE GAME</span>
-                <h3>Buzzer Gamer</h3>
-                <p>Wire-loop reflex challenge with sound and light buzzers.</p>
+              <div className="d-flex flex-wrap gap-3 align-items-center mt-3">
+                <a href="tel:+917010240042" className="btn-register-soon-pill">
+                  <FaPhone /> Register / Call +91 70102 40042
+                </a>
+                <a
+                  href="https://wa.me/917010240042?text=Hi%20Chithirai%20Creations!%20I%20want%20to%20inquire%20about%20Ready%20Ah%20Maame%20Welcome%202027%20passes."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-gold-outline"
+                >
+                  <FaWhatsapp /> WhatsApp Inquiry
+                </a>
+                <span style={{ fontSize: "0.88rem", color: "#ffe484", fontWeight: 700 }}>
+                  <IoLocationOutline /> Party Hall, Madurai • 31 Dec 2026
+                </span>
               </div>
+            </div>
 
-              <div className="gold-zone-card" data-aos="zoom-in" data-aos-delay="200">
-                <span className="zone-eyebrow">🎈 FUN FOR CHILDREN</span>
-                <h3>Inflatable Play Zone</h3>
-                <p>Giant colourful slide and bounce arena, supervised.</p>
+            {/* Right Side Jumping Bull */}
+            <div className="newyear-bull-desktop-slot">
+              <div className="bull-stage-card">
+                <div style={{ position: "relative", display: "flex", justifyContent: "center" }}>
+                  <div className="bull-neon-aura" />
+                  <img
+                    src={bullMascotImg}
+                    alt="Ready Ah Maame Animated Bull Mascot"
+                    className="bull-mascot-cutout"
+                  />
+                </div>
+                <div className="bull-spotlight-ring" />
+                <div className="up-down-float-badge" style={{ marginTop: "8px", fontSize: "0.78rem" }}>
+                  ✨ Welcome 2027 • Ready Ah Maame!
+                </div>
               </div>
             </div>
           </div>
@@ -750,7 +725,7 @@ export default function Landing() {
                 <p>
                   Celebrating Madurai's greatest memories: <strong>Digital Diwali Palagaram Villa</strong>,{" "}
                   <strong>Maduraiyin Samayal Rani</strong>, <strong>Chithirai Thiruvizha Contest</strong>,
-                  and <strong>Ready Ah Maame 2026 (700+ Walk-ins)</strong>!
+                  and <strong>Ready Ah Maame</strong>!
                 </p>
                 <div className="past-events-inline-chips mb-3">
                   <span className="event-chip">🪔 Digital Diwali Villa</span>

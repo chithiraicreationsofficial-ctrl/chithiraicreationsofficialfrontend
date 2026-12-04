@@ -315,6 +315,10 @@
 .hero-bull-desktop-slot {
   position: relative;
   min-height: 440px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
 }
 
 .hero-bull-mobile-slot {
@@ -523,7 +527,7 @@
   transform: translateY(-2px);
 }
 
-/* PDF Page 1 Bottom Meta Strip */
+/* PDF Page 1 Bottom Meta Strip & Highlighted Registration Inquiry */
 .hero-booking-inquiry-bar {
   width: 100%;
   max-width: 860px;
@@ -532,12 +536,12 @@
   align-items: center;
   justify-content: center;
   gap: 10px 14px;
-  background: rgba(41, 6, 10, 0.85);
-  border: 1px solid rgba(247, 208, 91, 0.48);
-  border-radius: 50px;
-  padding: 10px 18px;
-  margin-bottom: 16px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  background: linear-gradient(135deg, rgba(64, 10, 20, 0.94), rgba(112, 16, 40, 0.88));
+  border: 2px solid var(--ram-gold);
+  border-radius: 22px;
+  padding: 13px 20px;
+  margin-bottom: 18px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 0 22px rgba(247, 208, 91, 0.28);
 }
 
 .inquiry-status-badge {
@@ -545,53 +549,82 @@
   color: #fff8e7;
   font-size: 0.78rem;
   font-weight: 800;
-  letter-spacing: 0.4px;
-  padding: 5px 12px;
+  letter-spacing: 0.5px;
+  padding: 6px 13px;
   border-radius: 999px;
-  border: 1px solid rgba(247, 208, 91, 0.5);
+  border: 1px solid rgba(247, 208, 91, 0.65);
 }
 
 .inquiry-text {
-  color: rgba(255, 247, 230, 0.92);
-  font-size: 0.88rem;
-  font-weight: 600;
+  color: #ffe484;
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: 0.2px;
 }
 
 .inquiry-contact-links {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
+  gap: 10px;
 }
 
 .inquiry-phone-pill,
 .inquiry-wa-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   border-radius: 999px;
-  padding: 5px 13px;
-  font-size: 0.84rem;
-  font-weight: 800;
+  padding: 8px 18px;
+  font-size: 0.98rem;
+  font-weight: 900;
   text-decoration: none;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .inquiry-phone-pill {
-  background: var(--ram-gold);
+  background: linear-gradient(135deg, #fde068 0%, #f5b922 100%);
   color: #29060a !important;
+  border: 2px solid #fff7d6;
+  box-shadow: 0 0 20px rgba(247, 208, 91, 0.55), 0 6px 18px rgba(0, 0, 0, 0.4);
+  animation: inquiryGlowPulse 2.2s ease-in-out infinite;
+}
+
+@keyframes inquiryGlowPulse {
+  0%, 100% {
+    box-shadow: 0 0 14px rgba(247, 208, 91, 0.45), 0 6px 16px rgba(0, 0, 0, 0.35);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 28px rgba(247, 208, 91, 0.85), 0 8px 22px rgba(247, 208, 91, 0.3);
+    transform: scale(1.03);
+  }
 }
 
 .inquiry-wa-pill {
-  background: rgba(34, 197, 94, 0.18);
-  border: 1px solid rgba(74, 222, 128, 0.65);
+  background: rgba(22, 163, 74, 0.24);
+  border: 1.5px solid rgba(74, 222, 128, 0.78);
   color: #dcfce7 !important;
 }
 
 .inquiry-phone-pill:hover,
 .inquiry-wa-pill:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.42);
+}
+
+.meta-strip-col.highlight-inquiry-col {
+  background: rgba(247, 208, 91, 0.14);
+  border: 1px solid rgba(247, 208, 91, 0.5);
+  border-radius: 10px;
+  padding: 6px 10px;
+}
+
+.meta-strip-col.highlight-inquiry-col strong,
+.meta-strip-col.highlight-inquiry-col strong a {
+  color: var(--ram-gold) !important;
+  font-weight: 900;
 }
 
 .hero-event-meta-strip {
@@ -1228,6 +1261,167 @@
 }
 
 /* ========================================================
+   TICKET PRICES & BOOKING INQUIRY (Placed before @media!)
+   ======================================================== */
+.ticket-pricing-section {
+  position: relative;
+  padding: 78px 20px;
+  background: radial-gradient(circle at 50% 10%, rgba(194, 29, 75, 0.18) 0%, rgba(25, 3, 6, 0.92) 70%);
+  border-top: 1px solid rgba(247, 208, 91, 0.2);
+  border-bottom: 1px solid rgba(247, 208, 91, 0.22);
+}
+
+.ticket-pricing-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 32px;
+}
+
+.pricing-tier-card {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: linear-gradient(160deg, rgba(64, 12, 20, 0.92), rgba(29, 5, 9, 0.96));
+  border: 1.5px solid rgba(247, 208, 91, 0.36);
+  border-radius: 20px;
+  padding: 24px 20px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42);
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.pricing-tier-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--ram-gold);
+  box-shadow: 0 18px 42px rgba(247, 208, 91, 0.22);
+}
+
+.pricing-tier-card.featured-best {
+  border-color: var(--ram-gold);
+  background: linear-gradient(160deg, rgba(130, 18, 48, 0.92), rgba(41, 6, 10, 0.98));
+  box-shadow: 0 16px 40px rgba(194, 29, 75, 0.35), 0 0 22px rgba(247, 208, 91, 0.2);
+}
+
+.pricing-tier-card.kids-tier {
+  border-color: rgba(74, 222, 128, 0.5);
+}
+
+.pricing-tier-tag {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(247, 208, 91, 0.15);
+  color: var(--ram-gold);
+  border: 1px solid rgba(247, 208, 91, 0.35);
+  margin-bottom: 12px;
+}
+
+.pricing-tier-tag.gold-highlight {
+  background: var(--ram-gold);
+  color: #29060a;
+  border-color: var(--ram-gold);
+}
+
+.pricing-tier-card h3 {
+  font-size: 1.18rem;
+  font-weight: 800;
+  color: #ffffff;
+  margin: 0 0 10px;
+}
+
+.pricing-amount-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.pricing-currency {
+  font-size: 2.15rem;
+  font-weight: 900;
+  color: var(--ram-gold);
+  line-height: 1;
+}
+
+.pricing-unit {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: rgba(255, 247, 230, 0.82);
+}
+
+.pricing-desc {
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: rgba(255, 247, 230, 0.82);
+  margin-bottom: 14px;
+  flex-grow: 1;
+}
+
+.pricing-meta-chip {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #ffe484;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px dashed rgba(247, 208, 91, 0.35);
+  border-radius: 10px;
+  padding: 7px 10px;
+  text-align: center;
+}
+
+.pricing-inquiry-banner {
+  margin-top: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  background: linear-gradient(135deg, rgba(56, 10, 16, 0.94), rgba(105, 16, 38, 0.85));
+  border: 2px solid var(--ram-gold);
+  border-radius: 22px;
+  padding: 24px 28px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), 0 0 24px rgba(247, 208, 91, 0.22);
+}
+
+.pricing-inquiry-badge {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  color: #29060a;
+  background: var(--ram-gold);
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+.pricing-inquiry-copy h4 {
+  color: #ffffff;
+  font-size: 1.24rem;
+  font-weight: 800;
+  margin: 0 0 6px;
+}
+
+.pricing-inquiry-copy p {
+  color: rgba(255, 247, 230, 0.88);
+  font-size: 0.92rem;
+  margin: 0;
+}
+
+.pricing-inquiry-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+/* ========================================================
    RESPONSIVE BREAKPOINTS (ALL TABLETS & ALL IPHONES 375–440px)
    ======================================================== */
 @media (max-width: 991px) {
@@ -1367,162 +1561,4 @@
   .floating-neon-decor {
     transform: scale(0.7);
   }
-}
-
-/* ========================================================
-   SECTION 2.5: TICKET PRICES & BOOKING INQUIRY
-   ======================================================== */
-.ticket-pricing-section {
-  position: relative;
-  padding: 78px 20px;
-  background: radial-gradient(circle at 50% 10%, rgba(194, 29, 75, 0.18) 0%, rgba(25, 3, 6, 0.92) 70%);
-  border-bottom: 1px solid rgba(247, 208, 91, 0.22);
-}
-
-.ticket-pricing-grid-4 {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 18px;
-  margin-top: 32px;
-}
-
-.pricing-tier-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  background: linear-gradient(160deg, rgba(64, 12, 20, 0.92), rgba(29, 5, 9, 0.96));
-  border: 1.5px solid rgba(247, 208, 91, 0.36);
-  border-radius: 20px;
-  padding: 24px 20px;
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42);
-  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-}
-
-.pricing-tier-card:hover {
-  transform: translateY(-5px);
-  border-color: var(--ram-gold);
-  box-shadow: 0 18px 42px rgba(247, 208, 91, 0.22);
-}
-
-.pricing-tier-card.featured-best {
-  border-color: var(--ram-gold);
-  background: linear-gradient(160deg, rgba(130, 18, 48, 0.92), rgba(41, 6, 10, 0.98));
-  box-shadow: 0 16px 40px rgba(194, 29, 75, 0.35), 0 0 22px rgba(247, 208, 91, 0.2);
-}
-
-.pricing-tier-card.kids-tier {
-  border-color: rgba(74, 222, 128, 0.5);
-}
-
-.pricing-tier-tag {
-  display: inline-block;
-  align-self: flex-start;
-  font-size: 0.7rem;
-  font-weight: 800;
-  letter-spacing: 0.9px;
-  text-transform: uppercase;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: rgba(247, 208, 91, 0.15);
-  color: var(--ram-gold);
-  border: 1px solid rgba(247, 208, 91, 0.35);
-  margin-bottom: 12px;
-}
-
-.pricing-tier-tag.gold-highlight {
-  background: var(--ram-gold);
-  color: #29060a;
-  border-color: var(--ram-gold);
-}
-
-.pricing-tier-card h3 {
-  font-size: 1.18rem;
-  font-weight: 800;
-  color: #ffffff;
-  margin: 0 0 10px;
-}
-
-.pricing-amount-row {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  margin-bottom: 10px;
-}
-
-.pricing-currency {
-  font-size: 2.15rem;
-  font-weight: 900;
-  color: var(--ram-gold);
-  line-height: 1;
-}
-
-.pricing-unit {
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: rgba(255, 247, 230, 0.82);
-}
-
-.pricing-desc {
-  font-size: 0.86rem;
-  line-height: 1.55;
-  color: rgba(255, 247, 230, 0.82);
-  margin-bottom: 14px;
-  flex-grow: 1;
-}
-
-.pricing-meta-chip {
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: #ffe484;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px dashed rgba(247, 208, 91, 0.35);
-  border-radius: 10px;
-  padding: 7px 10px;
-  text-align: center;
-}
-
-.pricing-inquiry-banner {
-  margin-top: 28px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  background: linear-gradient(135deg, rgba(56, 10, 16, 0.94), rgba(105, 16, 38, 0.85));
-  border: 1.5px solid var(--ram-gold);
-  border-radius: 22px;
-  padding: 24px 28px;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
-}
-
-.pricing-inquiry-badge {
-  display: inline-block;
-  font-size: 0.74rem;
-  font-weight: 800;
-  letter-spacing: 0.8px;
-  color: #29060a;
-  background: var(--ram-gold);
-  padding: 4px 12px;
-  border-radius: 999px;
-  margin-bottom: 8px;
-}
-
-.pricing-inquiry-copy h4 {
-  color: #ffffff;
-  font-size: 1.24rem;
-  font-weight: 800;
-  margin: 0 0 6px;
-}
-
-.pricing-inquiry-copy p {
-  color: rgba(255, 247, 230, 0.88);
-  font-size: 0.92rem;
-  margin: 0;
-}
-
-.pricing-inquiry-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  flex-shrink: 0;
 }
