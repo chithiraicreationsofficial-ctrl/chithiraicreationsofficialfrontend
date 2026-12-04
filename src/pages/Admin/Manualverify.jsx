@@ -1,382 +1,529 @@
-import React, { useState, useEffect } from "react";
-import { adminAPI } from "../../services/apiService";
-import "./TicketVerification.css";
+import React, { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { toast } from "react-hot-toast";
+import { adminAPI, welcome2027API } from "../../services/apiService";
+import bullPointingImg from "../../assets/bull_3_pointing.png";
+import "./Manualverify.css";
 
-const TicketVerification = () => {
-  const [ticketData, setTicketData] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [verificationStatus, setVerificationStatus] = useState("");
-  const [message, setMessage] = useState("");
-  const [timeLeft, setTimeLeft] = useState(5 * 60); // 5 minutes countdown
+export default function Manualverify() {
+  const [passData, setPassData] = useState(null);
+  const [decryptedFromToken, setDecryptedFromToken] = useState(false);
+  const [isLegacyTicket, setIsLegacyTicket] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState("");
   const [isAdmin, setIsAdmin] = useState(false);
-  const [ticketId, setTicketId] = useState("");
-  const [newYearCountdown, setNewYearCountdown] = useState("");
 
-  // Get ticket ID from URL parameters
-  useEffect(() => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const ticketIdFromUrl = urlParams.get("ticketId");
-    setTicketId(ticketIdFromUrl);
+  // Split Group Check-In Controls
+  const [enterAdults, setEnterAdults] = useState(0);
+  const [enterKids, setEnterKids] = useState(0);
+  const [waveNote, setWaveNote] = useState("");
+  const [submittingWave, setSubmittingWave] = useState(false);
 
-    // Check if user is admin (in real app, this would be from auth context)
-    const checkAdminStatus = () => {
-      // Simulate admin check - replace with actual auth logic
-      const userRole = localStorage.getItem("adminToken");
+  const loadPass = useCallback(async () => {
+    const params = new URLSearchParams(window.location.search);
+    const encryptedParam = params.get("a");
+    const bookingParam = params.get("booking_id");
+    const legacyParam = params.get("ticketId");
 
-      console.log("userRole", userRole);
-      if (userRole == null) {
-        console.log("userRole", userRole);
-        setIsAdmin(false);
-      } else {
-        console.log("userRole2", userRole);
-        setIsAdmin(true);
-      }
-    };
+    const hasAdminToken = Boolean(
+      localStorage.getItem("adminToken") || localStorage.getItem("eventAdminToken")
+    );
+    setIsAdmin(hasAdminToken);
 
-    checkAdminStatus();
-  }, []);
-
-  // Fetch ticket data when ticketId is available
-  useEffect(() => {
-    if (ticketId) {
-      fetchTicketData(ticketId);
-    }
-  }, [ticketId]);
-
-  // Countdown timer effect for ticket validity
-  useEffect(() => {
-    if (timeLeft > 0 && ticketData?.status === "booked" && !isAdmin) {
-      const timer = setTimeout(() => {
-        setTimeLeft(timeLeft - 1);
-      }, 1000);
-      return () => clearTimeout(timer);
-    }
-  }, [timeLeft, ticketData, isAdmin]);
-
-  useEffect(() => {
-    const calculateNewYearCountdown = () => {
-      const now = new Date();
-      const currentYear = now.getFullYear();
-      const nextYear = currentYear + 1;
-      const newYear = new Date(`January 1, ${nextYear} 00:00:00`);
-
-      const difference = newYear - now;
-
-      if (difference <= 0) {
-        return {
-          days: "00",
-          hours: "00",
-          minutes: "00",
-          seconds: "00",
-          display: "00:00:00:00",
-        };
-      }
-
-      const days = Math.floor(difference / (1000 * 60 * 60 * 24));
-      const hours = Math.floor(
-        (difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)
-      );
-      const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
-      const seconds = Math.floor((difference % (1000 * 60)) / 1000);
-
-      return {
-        days: days.toString().padStart(2, "0"),
-        hours: hours.toString().padStart(2, "0"),
-        minutes: minutes.toString().padStart(2, "0"),
-        seconds: seconds.toString().padStart(2, "0"),
-        display: `${days.toString().padStart(2, "0")}:${hours
-          .toString()
-          .padStart(2, "0")}:${minutes.toString().padStart(2, "0")}:${seconds
-          .toString()
-          .padStart(2, "0")}`,
-      };
-    };
-
-    // Update immediately
-    setNewYearCountdown(calculateNewYearCountdown());
-
-    // Update every second
-    const interval = setInterval(() => {
-      setNewYearCountdown(calculateNewYearCountdown());
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, []);
-
-  const fetchTicketData = async (ticketId) => {
-    setIsLoading(true);
-    try {
-      const response = await adminAPI.getTicketDetails(ticketId);
-      if (response.data.success) {
-        setTicketData(response.data.data.ticket);
-        setVerificationStatus(response.data.data.ticket.status);
-      }
-    } catch (error) {
-      setMessage(
-        error.response?.data?.message || "Failed to fetch ticket details"
-      );
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleVerifyTicket = async (status) => {
-    setIsLoading(true);
-    setMessage("");
+    setLoading(true);
+    setErrorMsg("");
 
     try {
-      const response = await adminAPI.verifyTicket(ticketId, status, "qr_scan");
-
-      if (response.data.success) {
-        setMessage(`Ticket marked as ${status}`);
-        setTicketData(response.data.data.ticket);
-        setVerificationStatus(status);
-
-        // Show success confetti
-        createConfetti();
+      if (encryptedParam) {
+        const res = await welcome2027API.verifyEncryptedPass(encryptedParam);
+        if (res.data?.success && res.data.data?.booking) {
+          const b = res.data.data.booking;
+          setPassData(b);
+          setDecryptedFromToken(Boolean(res.data.data.decryptedFromToken));
+          setIsLegacyTicket(false);
+          setEnterAdults(b.adults_remaining);
+          setEnterKids(b.kids_remaining);
+          return;
+        }
       }
-    } catch (error) {
-      setMessage(error.response?.data?.message || "Verification failed");
+
+      if (bookingParam || (legacyParam && String(legacyParam).toLowerCase().startsWith("readyahmamae"))) {
+        const idToLookup = bookingParam || legacyParam;
+        const res = await welcome2027API.verifyBooking(idToLookup);
+        if (res.data?.success && res.data.data?.booking) {
+          const b = res.data.data.booking;
+          setPassData(b);
+          setDecryptedFromToken(Boolean(res.data.data.decryptedFromToken));
+          setIsLegacyTicket(false);
+          setEnterAdults(b.adults_remaining);
+          setEnterKids(b.kids_remaining);
+          return;
+        }
+      }
+
+      if (legacyParam) {
+        const res = await adminAPI.getTicketDetails(legacyParam);
+        if (res.data?.success && res.data.data?.ticket) {
+          const t = res.data.data.ticket;
+          setIsLegacyTicket(true);
+          setPassData({
+            booking_id: t.ticketId,
+            name: t.name,
+            email: t.email,
+            phone: t.phone,
+            adult_count: t.adultTicketCount || 0,
+            kids_count: t.childrenTicketCount || 0,
+            total_headcount: (t.adultTicketCount || 0) + (t.childrenTicketCount || 0),
+            adults_entered: t.status === "attended" ? t.adultTicketCount || 0 : 0,
+            kids_entered: t.status === "attended" ? t.childrenTicketCount || 0 : 0,
+            total_entered: t.status === "attended" ? (t.adultTicketCount || 0) + (t.childrenTicketCount || 0) : 0,
+            adults_remaining: t.status === "attended" ? 0 : t.adultTicketCount || 0,
+            kids_remaining: t.status === "attended" ? 0 : t.childrenTicketCount || 0,
+            total_remaining: t.status === "attended" ? 0 : (t.adultTicketCount || 0) + (t.childrenTicketCount || 0),
+            entry_status: String(t.status || "booked").toUpperCase(),
+            entry_logs_parsed: [],
+            created_at: t.createdAt,
+            verified_at: t.verifiedAt,
+          });
+          return;
+        }
+      }
+
+      setErrorMsg("No valid encrypted QR token (?a=...) or Booking ID found.");
+    } catch (err) {
+      setErrorMsg(err.response?.data?.message || "Booking pass could not be verified.");
     } finally {
-      setIsLoading(false);
+      setLoading(false);
     }
-  };
+  }, []);
 
-  const createConfetti = () => {
-    const colors = [
-      "#ff6b6b",
-      "#ee5a24",
-      "#667eea",
-      "#764ba2",
-      "#f093fb",
-      "#f5576c",
-    ];
-    const container = document.body;
+  useEffect(() => {
+    loadPass();
+  }, [loadPass]);
 
-    for (let i = 0; i < 50; i++) {
-      const confetti = document.createElement("div");
-      confetti.className = "confetti";
-      confetti.style.left = Math.random() * 100 + "vw";
-      confetti.style.backgroundColor =
-        colors[Math.floor(Math.random() * colors.length)];
-      confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
-      container.appendChild(confetti);
+  const fireConfetti = () => {
+    const colors = ["#f7d05b", "#c21d4b", "#10b981", "#ffffff", "#f59e0b"];
+    for (let i = 0; i < 42; i++) {
+      const piece = document.createElement("div");
+      piece.style.position = "fixed";
+      piece.style.top = "-10px";
+      piece.style.left = `${Math.random() * 100}vw`;
+      piece.style.width = "8px";
+      piece.style.height = "8px";
+      piece.style.borderRadius = "2px";
+      piece.style.zIndex = "99999";
+      piece.style.pointerEvents = "none";
+      piece.style.backgroundColor = colors[i % colors.length];
+      document.body.appendChild(piece);
 
-      const animation = confetti.animate(
+      const anim = piece.animate(
         [
           { transform: "translateY(0) rotate(0deg)", opacity: 1 },
-          {
-            transform: `translateY(${window.innerHeight}px) rotate(${
-              Math.random() * 360
-            }deg)`,
-            opacity: 0,
-          },
+          { transform: `translateY(${window.innerHeight + 20}px) rotate(${Math.random() * 520}deg)`, opacity: 0 },
         ],
-        {
-          duration: 1000 + Math.random() * 2000,
-          easing: "cubic-bezier(0.1, 0.8, 0.3, 1)",
-        }
+        { duration: 1200 + Math.random() * 1300, easing: "cubic-bezier(0.2, 0.8, 0.3, 1)" }
       );
-
-      animation.onfinish = () => confetti.remove();
+      anim.onfinish = () => piece.remove();
     }
   };
 
-  const formatTime = (seconds) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins.toString().padStart(2, "0")}:${secs
-      .toString()
-      .padStart(2, "0")}`;
+  const handleBatchCheckIn = async (e) => {
+    e.preventDefault();
+    if (!passData) return;
+
+    if (isLegacyTicket) {
+      try {
+        setSubmittingWave(true);
+        const res = await adminAPI.verifyTicket(passData.booking_id, "attended", "qr_scan");
+        if (res.data?.success) {
+          toast.success("Ticket confirmed!");
+          fireConfetti();
+          loadPass();
+        }
+      } catch (err) {
+        toast.error(err.response?.data?.message || "Failed to confirm legacy ticket");
+      } finally {
+        setSubmittingWave(false);
+      }
+      return;
+    }
+
+    if (enterAdults + enterKids <= 0) {
+      toast.error("Select at least 1 guest entering in this wave");
+      return;
+    }
+
+    setSubmittingWave(true);
+    try {
+      const res = await welcome2027API.batchCheckIn(passData.booking_id, {
+        enterAdults,
+        enterKids,
+        note: waveNote.trim(),
+      });
+      if (res.data?.success && res.data.data?.booking) {
+        const updated = res.data.data.booking;
+        setPassData(updated);
+        setEnterAdults(updated.adults_remaining);
+        setEnterKids(updated.kids_remaining);
+        setWaveNote("");
+        toast.success(res.data.message);
+        fireConfetti();
+      } else {
+        toast.error(res.data?.message || "Batch check-in failed");
+      }
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Failed to check in batch");
+    } finally {
+      setSubmittingWave(false);
+    }
   };
 
-  if (isLoading) {
+  const formatDate = (val) => {
+    if (!val) return "Today";
+    const normalized = typeof val === "string" && !val.includes("T") ? `${val.replace(" ", "T")}Z` : val;
+    const d = new Date(normalized);
+    if (Number.isNaN(d.getTime())) return String(val);
+    return d.toLocaleString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  };
+
+  if (loading) {
     return (
-      <div className="ticket-verification loading">
-        <div className="loading-spinner"></div>
-        <p>Loading ticket information...</p>
+      <div className="mv-wrapper" style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <div style={{ textAlign: "center" }}>
+          <div style={{ fontSize: "2.2rem", marginBottom: "10px" }}>🔐</div>
+          <h3 style={{ margin: 0, color: "#fde68a" }}>Decrypting &amp; Verifying Pass...</h3>
+        </div>
       </div>
     );
   }
 
-  if (!ticketData) {
+  if (!passData) {
     return (
-      <div className="ticket-verification error">
-        <div className="error-icon">❌</div>
-        <h3>Ticket Not Found</h3>
-        <p>{message || "The ticket ID could not be found in our system."}</p>
-        <button
-          onClick={() => (window.location.href = "/")}
-          className="btn-primary"
-        >
-          Return to Home
-        </button>
+      <div className="mv-wrapper" style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <div className="mv-gate-card" style={{ maxWidth: "460px", textAlign: "center" }}>
+          <div style={{ fontSize: "2.4rem", marginBottom: "8px" }}>❌</div>
+          <h3>Pass Verification Failed</h3>
+          <p className="mv-gate-sub">{errorMsg || "This booking link is invalid or expired."}</p>
+          <Link to="/" className="mv-checkin-btn" style={{ display: "inline-block", textDecoration: "none" }}>
+            Return Home
+          </Link>
+        </div>
       </div>
     );
   }
+
+  const enteredPct =
+    passData.total_headcount > 0
+      ? Math.round((passData.total_entered / passData.total_headcount) * 100)
+      : 0;
+
+  const statusClass =
+    passData.entry_status === "ATTENDED"
+      ? "mv-status-attended"
+      : passData.entry_status === "PARTIAL"
+      ? "mv-status-partial"
+      : passData.entry_status === "CANCELLED"
+      ? "mv-status-cancelled"
+      : "mv-status-booked";
+
+  const statusLabel =
+    passData.entry_status === "ATTENDED"
+      ? "✅ ALL ENTERED"
+      : passData.entry_status === "PARTIAL"
+      ? `🟡 PARTIAL (${passData.total_entered}/${passData.total_headcount})`
+      : "🎟️ BOOKED READY";
 
   return (
-    <div className="ticket-verification">
-      {/* Header Section */}
-      <div className="verification-header">
-        <img
-          src="https://res.cloudinary.com/dlcgqwmin/image/upload/v1763730196/logo_header_yaeedm.png"
-          alt="Chithirai Creations Logo"
-          className="logo"
-        />
-        <h1>Readya Mamey</h1>
-        <p>Madurai New Year Celebration 2025</p>
-
-    
-      </div>
-
-      {/* Welcome Section */}
-      <div className="welcome-section">
-        <div className="welcome-icon">🎉</div>
-        <div className="welcome-text">Welcome to the Celebration!</div>
-        <div className="user-name">{ticketData.name}</div>
-      </div>
-
-      {/* Ticket Card */}
-      <div className="ticket-card">
-        <div className={`status-badge status-${verificationStatus}`}>
-          {verificationStatus === "attended"
-            ? "Verified ✅"
-            : verificationStatus === "not_attended"
-            ? "Not Attended ❌"
-            : "Booked 📋"}
+    <div className="mv-wrapper">
+      <div className="mv-container">
+        {/* Top Maroon-Gold Brand Banner with Bull */}
+        <div className="mv-brand-banner">
+          <div className="mv-brand-left">
+            <div className="mv-eyebrow">CHITHIRAI CREATIONS • GATE VERIFICATION</div>
+            <h1>READY ah maame – Welcome 2027</h1>
+            <p>100% Non-Alcoholic New Year Vibe Party • 31 Dec 2026 • Party Hall, Madurai</p>
+          </div>
+          <img src={bullPointingImg} alt="Ready Ah Maame Bull" className="mv-bull-thumb" />
         </div>
 
-        <div className="ticket-id">{ticketData.ticketId}</div>
+        {/* Decrypted VIP Pass Card */}
+        <div className="mv-pass-card">
+          <div className="mv-pass-top-bar">
+            <div className="mv-booking-chip">{passData.booking_id}</div>
+            <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+              {decryptedFromToken && (
+                <span className="mv-encrypted-tag">🔐 Encrypted QR Verified</span>
+              )}
+              <span className={`mv-status-pill ${statusClass}`}>{statusLabel}</span>
+            </div>
+          </div>
 
-        <div className="ticket-details-grid">
-          <div className="detail-item">
-            <div className="detail-label">Email</div>
-            <div className="detail-value">{ticketData.email}</div>
-          </div>
-          <div className="detail-item">
-            <div className="detail-label">Phone</div>
-            <div className="detail-value">{ticketData.phone}</div>
-          </div>
-          <div className="detail-item">
-            <div className="detail-label">Tickets</div>
-            <div className="detail-value">{ticketData.adultTicketCount + ticketData.childrenTicketCount}</div>
-          </div>
-          <div className="detail-item">
-            <div className="detail-label">Adult Tickets</div>
-            <div className="detail-value">{ticketData.adultTicketCount }</div>
-          </div>  <div className="detail-item">
-            <div className="detail-label">Childrens Tickets</div>
-            <div className="detail-value">{ticketData.childrenTicketCount}</div>
-          </div>
-          <div className="detail-item">
-            <div className="detail-label">Booked On</div>
-            <div className="detail-value">
-              {new Date(ticketData.createdAt).toLocaleString()}
+          <div className="mv-pass-body">
+            <div className="mv-guest-hero">
+              <div>
+                <h2>{passData.name}</h2>
+                <div className="mv-guest-sub">
+                  📞 {passData.phone} &nbsp;•&nbsp; ✉️ {passData.email || "No email"}
+                </div>
+              </div>
+              <div style={{ textAlign: "right", fontSize: "0.8rem", color: "#6b4b50" }}>
+                <strong>Booked On</strong>
+                <div>{formatDate(passData.created_at)}</div>
+              </div>
+            </div>
+
+            {/* Booked vs Entered vs Remaining Split Cards */}
+            <div className="mv-count-grid">
+              <div className="mv-count-box">
+                <small>Total Booked</small>
+                <strong>{passData.total_headcount}</strong>
+                <span>
+                  {passData.adult_count} Adult • {passData.kids_count} Kids Free
+                </span>
+              </div>
+              <div className="mv-count-box entered">
+                <small>Entered Already</small>
+                <strong style={{ color: "#15803d" }}>{passData.total_entered}</strong>
+                <span>
+                  {passData.adults_entered} Adult • {passData.kids_entered} Kids
+                </span>
+              </div>
+              <div className="mv-count-box remaining">
+                <small>Remaining Balance</small>
+                <strong style={{ color: "#b45309" }}>{passData.total_remaining}</strong>
+                <span>
+                  {passData.adults_remaining} Adult • {passData.kids_remaining} Kids
+                </span>
+              </div>
+            </div>
+
+            <div className="mv-progress-track">
+              <div className="mv-progress-fill" style={{ width: `${enteredPct}%` }} />
+            </div>
+
+            <div className="mv-meta-grid">
+              <div>
+                <small>Ticket Count</small>
+                <strong>
+                  Adult - {passData.adult_count}, Kids - {passData.kids_count}
+                </strong>
+              </div>
+              <div>
+                <small>Total Passes</small>
+                <strong>Ticket - {passData.total_headcount}</strong>
+              </div>
+              <div>
+                <small>Event Date &amp; Time</small>
+                <strong>31 Dec 2026 • Evening Onwards</strong>
+              </div>
+              <div>
+                <small>Venue</small>
+                <strong>Party Hall, Madurai</strong>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Event Time Information */}
-        <div className="event-time-info">
-          <div className="event-date">📅 December 31, 2024</div>
-          <div className="event-time">⏰ 8:00 PM Onwards</div>
-          <div className="event-venue">📍 Madurai, Tamil Nadu</div>
-        </div>
+        {/* Admin Split / Batch Check-In Console */}
+        {isAdmin && passData.total_remaining > 0 && (
+          <form onSubmit={handleBatchCheckIn} className="mv-gate-card">
+            <h3>🚪 Gate Batch Check-In (Split Arrival Supported)</h3>
+            <p className="mv-gate-sub">
+              Example: If 10 booked, check in first 5 now, then 3 later, then final 2. Remaining:{" "}
+              <strong>
+                {passData.adults_remaining} Adults, {passData.kids_remaining} Kids
+              </strong>
+            </p>
 
-        {/* Verification Time for attended tickets */}
-        {ticketData.verifiedAt && (
-          <div className="verification-time">
-            <strong>Verified at:</strong>{" "}
-            {new Date(ticketData.verifiedAt).toLocaleString()}
+            <div className="mv-wave-controls">
+              <div className="mv-stepper-card">
+                <label>
+                  <span>Adults Entering Now</span>
+                  <span>Max: {passData.adults_remaining}</span>
+                </label>
+                <div className="mv-step-row">
+                  <button
+                    type="button"
+                    className="mv-step-btn"
+                    onClick={() => setEnterAdults((v) => Math.max(0, v - 1))}
+                    disabled={enterAdults <= 0}
+                  >
+                    −
+                  </button>
+                  <input
+                    type="number"
+                    min="0"
+                    max={passData.adults_remaining}
+                    className="mv-step-val"
+                    value={enterAdults}
+                    onChange={(e) =>
+                      setEnterAdults(
+                        Math.min(passData.adults_remaining, Math.max(0, parseInt(e.target.value, 10) || 0))
+                      )
+                    }
+                  />
+                  <button
+                    type="button"
+                    className="mv-step-btn"
+                    onClick={() => setEnterAdults((v) => Math.min(passData.adults_remaining, v + 1))}
+                    disabled={enterAdults >= passData.adults_remaining}
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+
+              <div className="mv-stepper-card">
+                <label>
+                  <span>Kids (4–10) Entering Now</span>
+                  <span>Max: {passData.kids_remaining}</span>
+                </label>
+                <div className="mv-step-row">
+                  <button
+                    type="button"
+                    className="mv-step-btn"
+                    onClick={() => setEnterKids((v) => Math.max(0, v - 1))}
+                    disabled={enterKids <= 0}
+                  >
+                    −
+                  </button>
+                  <input
+                    type="number"
+                    min="0"
+                    max={passData.kids_remaining}
+                    className="mv-step-val"
+                    value={enterKids}
+                    onChange={(e) =>
+                      setEnterKids(
+                        Math.min(passData.kids_remaining, Math.max(0, parseInt(e.target.value, 10) || 0))
+                      )
+                    }
+                  />
+                  <button
+                    type="button"
+                    className="mv-step-btn"
+                    onClick={() => setEnterKids((v) => Math.min(passData.kids_remaining, v + 1))}
+                    disabled={enterKids >= passData.kids_remaining}
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Quick Wave Selectors */}
+            <div className="mv-quick-waves">
+              <button
+                type="button"
+                className="mv-wave-chip"
+                onClick={() => {
+                  setEnterAdults(passData.adults_remaining);
+                  setEnterKids(passData.kids_remaining);
+                }}
+              >
+                All Remaining ({passData.total_remaining})
+              </button>
+              {[1, 2, 3, 5].map(
+                (n) =>
+                  passData.adults_remaining >= n && (
+                    <button
+                      key={n}
+                      type="button"
+                      className="mv-wave-chip"
+                      onClick={() => {
+                        setEnterAdults(n);
+                        setEnterKids(0);
+                      }}
+                    >
+                      +{n} Adult{n > 1 ? "s" : ""}
+                    </button>
+                  )
+              )}
+            </div>
+
+            <input
+              type="text"
+              placeholder="Optional wave note (e.g. First 5 arrived, Balance 3 later)"
+              value={waveNote}
+              onChange={(e) => setWaveNote(e.target.value)}
+              style={{
+                width: "100%",
+                padding: "9px 12px",
+                borderRadius: "10px",
+                border: "1.5px solid #cbd5e1",
+                marginBottom: "12px",
+                boxSizing: "border-box",
+              }}
+            />
+
+            <button
+              type="submit"
+              className="mv-checkin-btn"
+              disabled={submittingWave || enterAdults + enterKids <= 0}
+            >
+              {submittingWave
+                ? "Recording Check-In..."
+                : `✅ Confirm Gate Entry (${enterAdults + enterKids} Guest${enterAdults + enterKids === 1 ? "" : "s"})`}
+            </button>
+          </form>
+        )}
+
+        {isAdmin && passData.total_remaining === 0 && (
+          <div className="mv-gate-card" style={{ borderColor: "#10b981", background: "#f0fdf4" }}>
+            <h3 style={{ color: "#166534" }}>🎉 All {passData.total_headcount} Booked Guests Entered!</h3>
+            <p className="mv-gate-sub" style={{ marginBottom: 0, color: "#166534" }}>
+              0 passes remaining on <strong>{passData.booking_id}</strong>. Entry closed for this pass.
+            </p>
           </div>
         )}
-      </div>
 
-      {/* Countdown Timer for non-admin users with booked tickets */}
-      {!isAdmin && verificationStatus === "booked" && (
-        <div className="countdown-section">
-          <div className="countdown-title">
-            🎉 Countdown to New Year 2025 🎉
+        {!isAdmin && (
+          <div className="mv-gate-card" style={{ textAlign: "center" }}>
+            <p className="mv-gate-sub" style={{ marginBottom: "10px" }}>
+              Show this QR pass to Chithirai Creations gate staff at Party Hall, Madurai.
+            </p>
+            <Link
+              to="/admin/login"
+              style={{ fontSize: "0.82rem", fontWeight: 800, color: "#881337", textDecoration: "underline" }}
+            >
+              Event Staff? Sign in for Gate Batch Check-In →
+            </Link>
           </div>
-          <div className="countdown-timer">
-            <div className="countdown-display">{newYearCountdown.display}</div>
-            <div className="countdown-label">
-              Days : Hours : Minutes : Seconds
+        )}
+
+        {/* Arrival Check-In Log Timeline */}
+        {passData.entry_logs_parsed && passData.entry_logs_parsed.length > 0 && (
+          <div className="mv-gate-card">
+            <h3>🕒 Gate Entry Batch History</h3>
+            <div className="mv-logs-list">
+              {passData.entry_logs_parsed.map((w, idx) => (
+                <div key={idx} className="mv-log-item">
+                  <div>
+                    <strong>Wave #{w.batch}:</strong> +{w.adults} Adult(s), +{w.kids} Kid(s) ({w.total} entered)
+                    {w.note ? ` — "${w.note}"` : ""}
+                  </div>
+                  <div style={{ fontSize: "0.76rem", color: "#475569" }}>
+                    {formatDate(w.verifiedAt)} • {w.verifiedBy || "Admin"}
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
-          {/* <p className="countdown-note">
-                        Please show this screen to event staff for entry
-                    </p> */}
-        </div>
-      )}
+        )}
 
-      {/* Admin Actions */}
-      {isAdmin && verificationStatus === "booked" && (
-        <div className="admin-actions">
-          <h3>Admin Verification</h3>
-          <div className="action-buttons">
-            <button
-              className="btn-success"
-              onClick={() => handleVerifyTicket("attended")}
-              disabled={isLoading}
-            >
-              ✅ Confirm Entry
-            </button>
-            <button
-              className="btn-warning"
-              onClick={() => handleVerifyTicket("not_attended")}
-              disabled={isLoading}
-            >
-              ❌ Mark as No Show
-            </button>
-          </div>
+        {/* Strict Entry Policy Banner */}
+        <div className="mv-rules-alert">
+          <strong className="title">⚠️ STRICT VENUE RULES &amp; POLICY</strong>
+          • <strong>Alcohol Strictly Not Allowed:</strong> Guests who have consumed alcohol or bring alcohol will <strong>strictly NOT be permitted inside</strong>.<br />
+          • <strong>No Refund Policy:</strong> Tickets once booked are <strong>strictly non-refundable</strong> under any circumstances (including denied entry due to alcohol rules).
         </div>
-      )}
-
-      {/* Already Verified Message */}
-      {(verificationStatus === "attended" ||
-        verificationStatus === "not_attended") && (
-        <div className={`verified-message status-${verificationStatus}`}>
-          <div className="message-icon">
-            {verificationStatus === "attended" ? "🎉" : "⚠️"}
-          </div>
-          <h3>
-            {verificationStatus === "attended"
-              ? "Entry Already Confirmed"
-              : "Marked as Not Attended"}
-          </h3>
-          <p>
-            {verificationStatus === "attended"
-              ? "This ticket has already been used for entry."
-              : "This ticket has been marked as not attended."}
-          </p>
-          {ticketData.verifiedAt && (
-            <p className="verification-time">
-              Verified on: {new Date(ticketData.verifiedAt).toLocaleString()}
-            </p>
-          )}
-        </div>
-      )}
-
-      {/* Status Message */}
-      {message && (
-        <div
-          className={`message ${
-            message.includes("failed") ? "error" : "success"
-          }`}
-        >
-          {message}
-        </div>
-      )}
-
-      {/* Footer */}
-      <div className="verification-footer">
-        <p>© 2025 Chithirai Creations. All rights reserved.</p>
-        <p>Have a wonderful celebration! 🎆</p>
       </div>
     </div>
   );
-};
-
-export default TicketVerification;
+}

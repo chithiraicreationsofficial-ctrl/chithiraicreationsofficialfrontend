@@ -731,7 +731,7 @@
    ======================================================== */
 html, body, #root {
   max-width: 100vw;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Mobile Responsiveness for Tablets and Handhelds (max-width: 992px) */

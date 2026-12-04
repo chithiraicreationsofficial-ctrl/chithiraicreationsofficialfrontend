@@ -20,6 +20,9 @@ import DiwaliRegistrations from "./pages/Admin/DiwaliRegistrations";
 import DiwaliDashboard from "./pages/Admin/DiwaliDashboard";
 import InquiryList from "./pages/Admin/InquiryList";
 import ScoreCard from "./pages/Admin/ScoreCard";
+import Welcome2027ManualEntry from "./pages/Admin/Welcome2027ManualEntry";
+import Welcome2027Registrations from "./pages/Admin/Welcome2027Registrations";
+import Welcome2027Dashboard from "./pages/Admin/Welcome2027Dashboard";
 import { ToastContainer } from "react-toastify";
 import { Toaster } from "react-hot-toast";
 import { Navigate } from "react-router-dom";
@@ -76,20 +79,24 @@ function App() {
             }
           >
             {/* <Route path="dashboard" element={<Dashboard />} /> */}
-            <Route path="diwali-registrations" element={<DiwaliRegistrations />} />
-            <Route path="score-card" element={<ScoreCard />} />
-            <Route path="inquiries" element={<InquiryList />} />
+            {/* <Route path="diwali-registrations" element={<DiwaliRegistrations />} /> */}
+            {/* <Route path="score-card" element={<ScoreCard />} /> */}
+            {/* <Route path="inquiries" element={<InquiryList />} /> */}
             <Route path="tickets" element={<AllTickets />} />
             <Route path="verification" element={<TicketVerification />} />
             <Route path="payments" element={<Payments />} />
             {/* <Route path="analytics" element={<Analytics />} /> */}
-            <Route path="dashboard" element={<DiwaliDashboard />} />
+            <Route path="dashboard" element={<Welcome2027Dashboard />} />
+            {/* <Route path="diwali-dashboard" element={<DiwaliDashboard />} /> */}
             <Route path="readyamamaey" element={<Manualverify />} />
 
             <Route path="profile" element={<AdminProfile />} />
             <Route path="manage-admins" element={<AdminManagement />} />
 
-            <Route path="manual-entry" element={<ManualTicketEntry />} />
+            <Route path="manual-entry" element={<Welcome2027ManualEntry />} />
+            <Route path="welcome2027-entry" element={<Welcome2027ManualEntry />} />
+            <Route path="welcome2027-registrations" element={<Welcome2027Registrations />} />
+            <Route path="legacy-manual-entry" element={<ManualTicketEntry />} />
             <Route path="sponsorships" element={<AdminSponsorshipManagement />} />
 
             <Route index element={<Navigate to="/admin/dashboard" replace />} />
@@ -113,6 +120,8 @@ function App() {
             <Route path="transactions" element={<EventAdminTransactions />} />
             <Route path="audit-logs" element={<EventAdminAuditLogs />} />
             <Route path="reports" element={<EventAdminReports />} />
+            <Route path="welcome2027-entry" element={<Welcome2027ManualEntry />} />
+            <Route path="welcome2027-registrations" element={<Welcome2027Registrations />} />
             <Route index element={<Navigate to="/eventadmin/dashboard" replace />} />
           </Route>
 

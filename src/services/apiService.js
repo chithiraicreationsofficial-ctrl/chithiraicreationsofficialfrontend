@@ -19,11 +19,16 @@ const api = axios.create({
 api.interceptors.request.use(
   (config) => {
     const adminToken = localStorage.getItem("adminToken");
+    const eventAdminToken = localStorage.getItem("eventAdminToken");
     const userToken = localStorage.getItem("authToken");
+    const currentPath = typeof window !== "undefined" ? window.location.pathname : "";
 
-    // Priority: Admin token first, then user token
-    if (adminToken) {
+    if (currentPath.startsWith("/eventadmin") && eventAdminToken) {
+      config.headers.Authorization = `Bearer ${eventAdminToken}`;
+    } else if (adminToken) {
       config.headers.Authorization = `Bearer ${adminToken}`;
+    } else if (eventAdminToken) {
+      config.headers.Authorization = `Bearer ${eventAdminToken}`;
     } else if (userToken) {
       config.headers.Authorization = `Bearer ${userToken}`;
     }
@@ -42,17 +47,18 @@ api.interceptors.response.use(
     if (error.response?.status === 401) {
       const currentPath = window.location.pathname;
 
-      // If we're in admin section, redirect to admin login
-      if (currentPath.includes("/admin")) {
+      if (currentPath.startsWith("/eventadmin")) {
+        localStorage.removeItem("eventAdminToken");
+        localStorage.removeItem("eventAdminUser");
+        window.location.href = "/eventadmin/login";
+      } else if (currentPath.includes("/admin")) {
         localStorage.removeItem("adminToken");
         localStorage.removeItem("adminLoginTime");
         localStorage.removeItem("adminInfo");
         window.location.href = "/admin/login";
       } else {
-        // Regular user logout
         localStorage.removeItem("authToken");
         localStorage.removeItem("tokenExpiry");
-        // window.location.href = "/";
       }
     }
     return Promise.reject(error);
@@ -223,6 +229,27 @@ export const isTokenValid = () => {
 
   // Token valid for 8 hours
   return hoursDiff < 8;
+};
+
+// Welcome 2027 Admin Manual Ticketing & Records API
+export const welcome2027API = {
+  getPricingConfig: () => api.get("/welcome2027/pricing-config"),
+  getRegistrations: (params = {}) => api.get("/welcome2027/registrations", { params }),
+  createRegistration: (data) => api.post("/welcome2027/registrations", data),
+  batchCheckIn: (bookingId, payload) =>
+    api.post(`/welcome2027/registrations/${encodeURIComponent(bookingId)}/checkin`, payload),
+  sendQrEmail: (bookingId, emailOverride) =>
+    api.post(`/welcome2027/registrations/${encodeURIComponent(bookingId)}/send-qr`, {
+      ...(emailOverride ? { emailOverride } : {}),
+    }),
+  updateStatus: (bookingId, payload) =>
+    api.patch(`/welcome2027/registrations/${encodeURIComponent(bookingId)}/status`, payload),
+  deleteRegistration: (bookingId) =>
+    api.delete(`/welcome2027/registrations/${encodeURIComponent(bookingId)}`),
+  verifyBooking: (bookingId) =>
+    api.get(`/welcome2027/verify/${encodeURIComponent(bookingId)}`),
+  verifyEncryptedPass: (encryptedToken) =>
+    api.get(`/welcome2027/verify?a=${encodeURIComponent(encryptedToken)}`),
 };
 
 export default api;

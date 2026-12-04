@@ -70,6 +70,8 @@ export default function EventAdminLayout() {
 
   const navLinks = [
     { to: '/eventadmin/dashboard', icon: <FiGrid />, label: 'Dashboard' },
+    { to: '/eventadmin/welcome2027-entry', icon: <FiCreditCard />, label: '2027 Manual Entry' },
+    { to: '/eventadmin/welcome2027-registrations', icon: <FiFileText />, label: '2027 Registrations' },
     { to: '/eventadmin/events', icon: <FiCalendar />, label: 'Events' },
     { to: '/eventadmin/budgets', icon: <FiDollarSign />, label: 'Budgets' },
     { to: '/eventadmin/sponsorships', icon: <FiAward />, label: 'Sponsorships' },

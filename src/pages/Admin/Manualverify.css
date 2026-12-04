@@ -1,0 +1,406 @@
+/* ========================================================
+   READY AH MAAME – WELCOME 2027 GATE PASS & SPLIT CHECK-IN
+   ======================================================== */
+.mv-wrapper {
+  min-height: 100vh;
+  background: radial-gradient(circle at top center, #5e0d1c 0%, #2b060b 55%, #160205 100%);
+  color: #ffffff;
+  padding: 28px 14px 48px;
+  font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.mv-container {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.mv-brand-banner {
+  background: linear-gradient(135deg, rgba(138, 17, 46, 0.92), rgba(43, 6, 11, 0.96));
+  border: 2px solid #f7d05b;
+  border-radius: 22px;
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+}
+
+.mv-brand-left {
+  flex: 1;
+}
+
+.mv-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(247, 208, 91, 0.16);
+  border: 1px solid #f7d05b;
+  color: #fde68a;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+.mv-brand-left h1 {
+  margin: 0 0 4px;
+  font-size: clamp(1.35rem, 3vw, 1.85rem);
+  font-weight: 900;
+  color: #ffffff;
+}
+
+.mv-brand-left p {
+  margin: 0;
+  font-size: 0.86rem;
+  color: #fde68a;
+  font-weight: 600;
+}
+
+.mv-bull-thumb {
+  height: 112px;
+  width: auto;
+  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.6));
+  flex-shrink: 0;
+}
+
+/* Main VIP Pass Card */
+.mv-pass-card {
+  background: #fffcf5;
+  color: #1e0a0e;
+  border-radius: 22px;
+  border: 2px solid #f7d05b;
+  overflow: hidden;
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.6);
+  margin-bottom: 18px;
+}
+
+.mv-pass-top-bar {
+  background: #29060a;
+  color: #ffffff;
+  padding: 14px 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  border-bottom: 2px dashed #f7d05b;
+}
+
+.mv-booking-chip {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 900;
+  font-size: 0.96rem;
+  color: #fde68a;
+  background: rgba(247, 208, 91, 0.14);
+  border: 1px solid rgba(247, 208, 91, 0.5);
+  padding: 5px 12px;
+  border-radius: 8px;
+}
+
+.mv-status-pill {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+}
+
+.mv-status-booked { background: #dbeafe; color: #1e40af; }
+.mv-status-partial { background: #fef3c7; color: #92400e; }
+.mv-status-attended { background: #dcfce7; color: #166534; }
+.mv-status-cancelled { background: #ffe4e6; color: #9f1239; }
+
+.mv-pass-body {
+  padding: 22px;
+}
+
+.mv-guest-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #eadfce;
+  margin-bottom: 16px;
+}
+
+.mv-guest-hero h2 {
+  margin: 0 0 4px;
+  font-size: 1.45rem;
+  font-weight: 900;
+  color: #29060a;
+}
+
+.mv-guest-sub {
+  font-size: 0.86rem;
+  color: #5c3a40;
+  font-weight: 600;
+}
+
+.mv-encrypted-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+/* Headcount Progress Grid */
+.mv-count-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.mv-count-box {
+  background: #ffffff;
+  border: 1.5px solid #eadfce;
+  border-radius: 14px;
+  padding: 12px;
+  text-align: center;
+}
+
+.mv-count-box.entered { border-color: #86efac; background: #f0fdf4; }
+.mv-count-box.remaining { border-color: #fcd34d; background: #fffbeb; }
+
+.mv-count-box small {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #6b4b50;
+  margin-bottom: 4px;
+}
+
+.mv-count-box strong {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: #29060a;
+}
+
+.mv-count-box span {
+  font-size: 0.76rem;
+  color: #5c3a40;
+  font-weight: 600;
+}
+
+.mv-progress-track {
+  width: 100%;
+  height: 11px;
+  background: #e9dfd1;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.mv-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+.mv-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  background: #f9f3ea;
+  border: 1px solid #eadfce;
+  border-radius: 14px;
+  padding: 14px;
+  font-size: 0.85rem;
+}
+
+.mv-meta-grid small {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #7c4d55;
+}
+
+.mv-meta-grid strong {
+  color: #29060a;
+}
+
+/* Split Gate Check-In Console */
+.mv-gate-card {
+  background: #ffffff;
+  color: #0f172a;
+  border-radius: 20px;
+  border: 2px solid #f7d05b;
+  padding: 20px 22px;
+  margin-bottom: 18px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+
+.mv-gate-card h3 {
+  margin: 0 0 6px;
+  font-size: 1.12rem;
+  font-weight: 900;
+  color: #29060a;
+}
+
+.mv-gate-sub {
+  margin: 0 0 14px;
+  font-size: 0.84rem;
+  color: #475569;
+}
+
+.mv-wave-controls {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.mv-stepper-card {
+  background: #f8fafc;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.mv-stepper-card label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #334155;
+  margin-bottom: 8px;
+}
+
+.mv-step-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mv-step-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  font-weight: 900;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.mv-step-val {
+  flex: 1;
+  text-align: center;
+  font-weight: 900;
+  font-size: 1.05rem;
+  padding: 7px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 9px;
+}
+
+.mv-quick-waves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 12px;
+}
+
+.mv-wave-chip {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1.5px solid #cbd5e1;
+  background: #f8fafc;
+  color: #1e293b;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.mv-wave-chip:hover {
+  border-color: #9f1239;
+  color: #9f1239;
+}
+
+.mv-checkin-btn {
+  width: 100%;
+  padding: 13px 18px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #059669 0%, #047857 100%);
+  color: #ffffff;
+  font-size: 0.98rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(5, 150, 105, 0.35);
+}
+
+.mv-checkin-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Batch History Timeline */
+.mv-logs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mv-log-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid #059669;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 0.84rem;
+}
+
+/* Rules Card */
+.mv-rules-alert {
+  background: rgba(127, 29, 29, 0.35);
+  border: 1.5px solid #fda4af;
+  border-radius: 16px;
+  padding: 16px 18px;
+  color: #fff1f2;
+  font-size: 0.84rem;
+  line-height: 1.6;
+}
+
+.mv-rules-alert strong.title {
+  display: block;
+  color: #fde68a;
+  font-size: 0.86rem;
+  margin-bottom: 6px;
+}
+
+@media (max-width: 600px) {
+  .mv-brand-banner {
+    padding: 16px;
+  }
+  .mv-bull-thumb {
+    height: 82px;
+  }
+  .mv-count-grid,
+  .mv-meta-grid,
+  .mv-wave-controls {
+    grid-template-columns: 1fr;
+  }
+}

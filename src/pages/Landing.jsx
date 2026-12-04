@@ -1,253 +1,487 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Header from "./Header/Header";
-import DiwaliThreeCanvas from "../components/DiwaliThreeCanvas";
-import DiyaIcon from "../components/DiyaIcon";
-import EventRegistrationForm from "../components/EventRegistrationForm";
+import NewYearThreeCanvas from "../components/NewYearThreeCanvas";
+import NeonGlassesIcon from "../components/NeonGlassesIcon";
 import { Link } from "react-router-dom";
+import { motion, useScroll, useSpring, useTransform } from "framer-motion";
+import { toast } from "react-hot-toast";
 import AOS from "aos";
 import "aos/dist/aos.css";
 import "./Landing.css";
 
 // Assets
-import svsLogo from "../assets/diwali/svs_title_sponsor_cropped.png";
-import footBanner from "../assets/foot_web.png";
-import footImg from "../assets/foot.png";
+import bullMascotImg from "../assets/bull_mascot.png";
+import bullPointingImg from "../assets/bull_3_pointing.png";
+import bullArmsCrossedImg from "../assets/bull_2_arms_crossed.png";
+import bullChillImg from "../assets/bull_1_chill.png";
+import bullSquatImg from "../assets/bull_4_squat.png";
+import tamilMallsLogo from "../assets/tamil_shopping_malls.jpg";
 
 // Icons
 import {
   IoCalendarOutline,
   IoLocationOutline,
-  IoTimeOutline,
   IoSparkles,
-  IoCheckmarkCircle,
-  IoClose,
-  IoLockClosedOutline,
+  IoMusicalNotesOutline,
 } from "react-icons/io5";
 import {
-  FaTrophy,
-  FaAward,
-  FaCamera,
-  FaVideo,
-  FaGift,
   FaInstagram,
   FaWhatsapp,
   FaYoutube,
+  FaEnvelope,
   FaArrowRight,
-  FaUtensils,
-  FaStar,
-  FaFire,
-  FaPenToSquare,
+  FaAward,
+  FaTicket,
 } from "react-icons/fa6";
-import { MdCelebration, MdOutlineLightbulb, MdShield } from "react-icons/md";
 
 export default function Landing() {
-  const [showRegisterModal, setShowRegisterModal] = useState(false);
+  const scrollStageRef = useRef(null);
+
+  // Single unified Bull scroll progress (0 at Hero top -> 1 when Countdown reaches right dock)
+  const { scrollYProgress } = useScroll({
+    target: scrollStageRef,
+    offset: ["start start", "end 592px"],
+  });
+
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 90,
+    damping: 22,
+    mass: 0.5,
+  });
+
+  // Left (Hero) -> smoothly glides Right (Countdown) as you scroll down
+  const bullLeft = useTransform(smoothProgress, [0.06, 0.68], ["0%", "100%"]);
+  const bullTranslateX = useTransform(smoothProgress, [0.06, 0.68], ["0%", "-100%"]);
+  const bullRotate = useTransform(smoothProgress, [0.06, 0.38, 0.68], [-3, 4, 0]);
+
+  // Live countdown to Dec 31, 2026 18:00 IST
+  const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, mins: 0, secs: 0 });
 
   useEffect(() => {
-    AOS.init({
-      duration: 800,
-      once: false,
-    });
+    AOS.init({ duration: 750, once: false });
+
+    const targetDate = new Date("2026-12-31T18:00:00+05:30").getTime();
+    const updateTimer = () => {
+      const now = Date.now();
+      const diff = Math.max(0, targetDate - now);
+      setTimeLeft({
+        days: Math.floor(diff / (1000 * 60 * 60 * 24)),
+        hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
+        mins: Math.floor((diff / (1000 * 60)) % 60),
+        secs: Math.floor((diff / 1000) % 60),
+      });
+    };
+
+    updateTimer();
+    const interval = setInterval(updateTimer, 1000);
+    return () => clearInterval(interval);
   }, []);
+
+  const handleRegisterSoonClick = () => {
+    toast(
+      "🎟️ Ready Ah Maame – Welcome 2027 registration opens soon! Contact +91 7010240042 on WhatsApp for VIP inquiries.",
+      {
+        icon: "🐂",
+        duration: 4000,
+      }
+    );
+    const el = document.getElementById("newyear-countdown");
+    if (el) el.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const eventFeatures = [
+    {
+      icon: "🚫",
+      title: "100% Non-Alcoholic",
+      desc: "Safe, welcoming for all ages",
+    },
+    {
+      icon: "🍗",
+      title: "Unlimited Non-Veg Food",
+      desc: "Generous festive dining",
+    },
+    {
+      icon: "👨‍👩‍👧‍👦",
+      title: "Family-Friendly",
+      desc: "Kids, adults and seniors",
+    },
+    {
+      icon: "💃",
+      title: "DJ & Dance Team",
+      desc: "High-energy vibe dance",
+    },
+    {
+      icon: "🎆",
+      title: "DJ Lights & Shows",
+      desc: "Concert-grade lighting",
+    },
+    {
+      icon: "🎯",
+      title: "Children's Games",
+      desc: "Interactive play zones",
+    },
+    {
+      icon: "🕶️",
+      title: "Neon Glasses",
+      desc: "Glowing party accessories",
+    },
+    {
+      icon: "🛡️",
+      title: "Safety & Security",
+      desc: "Venue supervision for guests",
+    },
+  ];
+
+  const summaryRows = [
+    { label: "Event Name", value: "Ready Ah Maame – Welcome 2027 (Non-Alcoholic Vibe Party)" },
+    { label: "Organiser", value: "Chithirai Creations" },
+    { label: "Event Date", value: "31 Dec 2026" },
+    { label: "Venue", value: "Party Hall, Madurai" },
+    {
+      label: "Phone / WhatsApp",
+      value: (
+        <a href="https://wa.me/917010240042" target="_blank" rel="noopener noreferrer">
+          +91 7010240042
+        </a>
+      ),
+    },
+    {
+      label: "Email",
+      value: (
+        <a href="mailto:chithiraicreationsofficial@gmail.com">
+          chithiraicreationsofficial@gmail.com
+        </a>
+      ),
+    },
+    {
+      label: "Website",
+      value: (
+        <a href="https://www.chithiraicreations.in/" target="_blank" rel="noopener noreferrer">
+          https://www.chithiraicreations.in/
+        </a>
+      ),
+    },
+  ];
 
   return (
     <div className="landing-page-root" id="top">
       <Header />
 
-      {/* 3D Diwali Three.js Interactive Canvas with Animated Firecrackers */}
+      {/* 3D Interactive Party & Neon Confetti Canvas */}
       <div className="landing-three-canvas-wrap">
-        <DiwaliThreeCanvas />
+        <NewYearThreeCanvas />
       </div>
 
       {/* ========================================================
-          HERO SECTION: DIGITAL DIWALI PALAGARAM VILLA
-          Featuring /src/assets/foot.png as the Grand Hero Banner
-         ======================================================== */}
-      <section className="diwali-hero-section">
-        {/* Foot.png Banner Backdrop with Festive Vignette */}
-        <div
-          className="hero-foot-banner-backdrop"
-          style={{ backgroundImage: `url(${footBanner})` }}
-        ></div>
-        <div className="hero-banner-overlay-gradient"></div>
-
-        <div className="container diwali-hero-inner text-center position-relative">
-          {/* Top festive marquee garland */}
-          <div className="festive-garland-bar" data-aos="fade-down">
-            <span className="garland-bell">🔔</span>
-            <DiyaIcon size={24} />
-            <span className="garland-text">
-              ✨ HAPPY DIWALI 2026 • CELEBRATING TRADITION &amp; SWEET MEMORIES ✨
-            </span>
-            <DiyaIcon size={24} />
-            <span className="garland-bell">🔔</span>
-          </div>
-
-          {/* Organizer / Presents badge */}
-          <div className="organizer-badge-wrap" data-aos="zoom-in" data-aos-delay="100">
-            <span className="presents-subline">CHITHIRAI CREATIONS PRESENTS</span>
-          </div>
-
-          {/* ==============================================
-              TITLE SPONSOR SVS: PERFECT SIZE & SPOTLIGHT
-             ============================================== */}
-          <div className="title-sponsor-hero-banner" data-aos="zoom-in" data-aos-delay="150">
-            <div className="title-sponsor-card">
-              <div className="sponsor-crown-label">
-                <FaStar className="star-icon" />
-                <span>TITLE SPONSOR</span>
-                <FaStar className="star-icon" />
-              </div>
-              <div className="sponsor-logo-box">
-                <img
-                  src={svsLogo}
-                  alt="SVS Title Sponsor"
-                  className="svs-title-sponsor-img"
-                />
+          ONE UNIFIED SCROLL STAGE: HERO + "THE NEW YEAR" COUNTDOWN
+          A single jumping Bull starts on the Left in Hero and glides
+          smoothly Left -> Right on scroll into Welcome 2027 below!
+          ======================================================== */}
+      <div ref={scrollStageRef} className="bull-scroll-stage-wrapper">
+        {/* Desktop Sticky Animated Single Bull (Strictly bounded to Hero + Countdown) */}
+        <div className="bull-track-layer">
+          <div className="bull-sticky-desktop-overlay">
+            <div className="container" style={{ position: "relative", height: "100%", display: "flex", alignItems: "flex-end" }}>
+              <div style={{ position: "relative", width: "100%", height: "440px" }}>
+                <motion.div
+                  className="bull-glide-actor"
+                  style={{
+                    position: "absolute",
+                    bottom: 0,
+                    left: bullLeft,
+                    x: bullTranslateX,
+                    rotate: bullRotate,
+                  }}
+                >
+                  <div style={{ position: "relative", display: "flex", justifyContent: "center" }}>
+                    <div className="bull-neon-aura" />
+                    <img
+                      src={bullMascotImg}
+                      alt="Ready Ah Maame Animated Bull Mascot"
+                      className="bull-mascot-cutout"
+                    />
+                  </div>
+                  <div className="bull-spotlight-ring" />
+                  <div className="up-down-float-badge" style={{ marginTop: "6px", fontSize: "0.75rem" }}>
+                    ✨ Welcome 2027 • Ready Ah Maame!
+                  </div>
+                </motion.div>
               </div>
             </div>
           </div>
+        </div>
 
-          {/* Contest Status Announcement Bar */}
-          <div className="contest-closed-announcement-bar" data-aos="fade-down">
-            <span className="closed-sparkle">🔒</span>
-            <strong>CONTEST SUBMISSIONS CLOSED</strong> — Registrations &amp; video/photo submissions ended on 22 Nov 2026.
-            <span className="closed-highlight">🏆 PRIZE DISTRIBUTION SOON!</span>
+        {/* ========================================================
+            SECTION 1: HERO BANNER (PDF PAGE 1)
+            ======================================================== */}
+        <section className="ram-hero-section">
+          <div className="floating-neon-decor" style={{ top: "14%", right: "7%" }}>
+            <NeonGlassesIcon variant="pink" size={84} />
+          </div>
+          <div className="floating-neon-decor delay-1" style={{ bottom: "14%", left: "4%" }}>
+            <NeonGlassesIcon variant="cyan" size={74} />
           </div>
 
-          {/* Main Contest Heading (Clean Poppins Font) */}
-          <div className="diwali-titles-block" data-aos="fade-up" data-aos-delay="200">
-            <h1 className="diwali-main-heading">
-              DIGITAL <span className="diwali-highlight-script">DIWALI</span>
-            </h1>
-            <h2 className="palagaram-subheading">PALAGARAM VILLA</h2>
-          </div>
+          <div className="container position-relative">
+            <div className="hero-split-grid">
+              {/* Desktop Left Spacer Reserved for the Single Jumping Bull */}
+              <div className="hero-bull-desktop-slot" aria-hidden="true" />
 
-          <p className="hero-sweet-tagline" data-aos="fade-up" data-aos-delay="250">
-            SHOWCASE YOUR DIWALI SWEETS, CELEBRATE TRADITION &amp; WIN BIG!
-          </p>
+              {/* Mobile Single Jumping Bull (Displayed only on <992px screens) */}
+              <div className="hero-bull-mobile-slot">
+                <div className="bull-stage-card">
+                  <div style={{ position: "relative", display: "flex", justifyContent: "center" }}>
+                    <div className="bull-neon-aura" />
+                    <img
+                      src={bullMascotImg}
+                      alt="Ready Ah Maame Animated Bull Mascot"
+                      className="bull-mascot-cutout"
+                    />
+                  </div>
+                  <div className="bull-spotlight-ring" />
+                  <div className="up-down-float-badge" style={{ marginTop: "8px", fontSize: "0.78rem" }}>
+                    ✨ Welcome 2027 • Ready Ah Maame!
+                  </div>
+                </div>
+              </div>
 
-          {/* Grand Prize Worth Banner */}
-          <div className="prize-worth-hero-pill" data-aos="zoom-in" data-aos-delay="300">
-            <div className="prize-pill-glow"></div>
-            <FaTrophy className="prize-trophy-icon" />
-            <div className="prize-text-group">
-              <span className="prize-label">TOTAL PRIZES WORTH</span>
-              <span className="prize-amount">₹1,00,000! (1 LAKH)</span>
-            </div>
-            <MdCelebration className="prize-popper-icon" />
-          </div>
+            {/* Right Column: PDF Hero Title, Compact Sponsor & Highlight Pills */}
+            <div className="hero-copy-column">
+              <div className="presents-top-bar" data-aos="fade-down">
+                <IoSparkles /> CHITHIRAI CREATIONS PRESENTS
+              </div>
 
-          {/* Key Dates, Format & Entry Fee Quick Bar */}
-          <div className="hero-quick-meta-grid" data-aos="fade-up" data-aos-delay="350">
-            <div className="meta-pill">
-              <IoCalendarOutline className="meta-icon" />
-              <div className="meta-content">
-                <span className="meta-lbl">START DATE</span>
-                <span className="meta-val">31 OCT 2026</span>
+              {/* Official Sponsor Pill (Compact Logo Size) */}
+              <div className="hero-sponsor-card-wrap" data-aos="zoom-in" data-aos-delay="100">
+                <div className="hero-sponsor-card">
+                  <div className="hero-sponsor-tag">
+                    <small>Official Partner</small>
+                    <span>Tamil Shopping Malls</span>
+                  </div>
+                  <img
+                    src={tamilMallsLogo}
+                    alt="தமிழ் ஷாப்பிங் மால்ஸ் - Official Partner"
+                    className="hero-sponsor-logo-img"
+                  />
+                </div>
+              </div>
+
+              <div className="vibe-party-subpill" data-aos="fade-up" data-aos-delay="120">
+                NON-ALCOHOLIC VIBE PARTY
+              </div>
+              <p className="hero-dec-subtitle" data-aos="fade-up" data-aos-delay="150">
+                We’re hosting a fantastic New Year’s Evening celebration on December 31st!
+              </p>
+
+              <h1 className="hero-ram-main-title marquee-title-serif" data-aos="zoom-in" data-aos-delay="180">
+                READYah
+                <span className="hero-ram-title-line-2 marquee-title-serif">maame</span>
+              </h1>
+
+              {/* Up & Down Bouncing "THE NEW YEAR • REGISTRATION OPEN SOON" Pill */}
+              <div className="up-down-float-badge crimson-variant mb-3">
+                <FaTicket /> The New Year 2027 • Registration Open Soon!
+              </div>
+
+              {/* 3 Gold Highlight Stat Pills (PDF Page 1) */}
+              <div className="hero-three-gold-pills" data-aos="fade-up" data-aos-delay="220">
+                <div className="gold-stat-pill">
+                  <strong>700+</strong>
+                  <span>walk-ins in 2026</span>
+                </div>
+                <div className="gold-stat-pill">
+                  <strong>100%</strong>
+                  <span>non-alcoholic</span>
+                </div>
+                <div className="gold-stat-pill">
+                  <strong>Unlimited</strong>
+                  <span>non-veg food</span>
+                </div>
+              </div>
+
+              <p className="hero-family-note" data-aos="fade-up" data-aos-delay="260">
+                A family-friendly New Year celebration built around music, entertainment, games and great food.
+              </p>
+
+              {/* Action CTAs */}
+              <div className="hero-cta-row" data-aos="fade-up" data-aos-delay="300">
+                <button
+                  type="button"
+                  onClick={handleRegisterSoonClick}
+                  className="btn-register-soon-pill"
+                >
+                  <FaTicket /> Registration Open Soon
+                </button>
+                <a href="#the-event" className="btn-gold-outline">
+                  <IoSparkles /> Explore The Event
+                </a>
+                <Link to="/events" className="btn-gold-outline">
+                  🎉 View Past &amp; Diwali Events
+                </Link>
+              </div>
+
+              {/* Bottom Event Meta Strip (PDF Page 1) */}
+              <div className="hero-event-meta-strip" data-aos="fade-up" data-aos-delay="340">
+                <div className="meta-strip-col">
+                  <small>EVENT DATE</small>
+                  <strong>31 Dec 2026</strong>
+                </div>
+                <div className="meta-strip-col">
+                  <small>VENUE</small>
+                  <strong>Party Hall, Madurai</strong>
+                </div>
+                <div className="meta-strip-col">
+                  <small>PRESENTED BY</small>
+                  <strong>Chithirai Creations</strong>
+                </div>
               </div>
             </div>
-
-            <div className="meta-pill highlight-deadline">
-              <IoTimeOutline className="meta-icon" />
-              <div className="meta-content">
-                <span className="meta-lbl">REGISTRATION</span>
-                <span className="meta-val">CLOSED (15 NOV)</span>
-              </div>
-            </div>
-
-            <div className="meta-pill highlight-submission">
-              <span className="meta-emoji">🎬</span>
-              <div className="meta-content">
-                <span className="meta-lbl">SUBMISSION LAST DATE</span>
-                <span className="meta-val">CLOSED (22 NOV)</span>
-              </div>
-            </div>
-
-            <div className="meta-pill highlight-entry-fee">
-              <span className="meta-emoji">🏆</span>
-              <div className="meta-content">
-                <span className="meta-lbl">CONTEST STATUS</span>
-                <span className="meta-val">PRIZE DISTRIBUTION SOON</span>
-              </div>
-            </div>
-
-            <div className="meta-pill highlight-hamper">
-              <span className="meta-emoji">🎁</span>
-              <div className="meta-content">
-                <span className="meta-lbl">TOP 50 REWARD</span>
-                <span className="meta-val">₹250 SVS HAMPERS</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Action CTAs */}
-          <div className="hero-action-buttons" data-aos="fade-up" data-aos-delay="400">
-            <div className="btn-diwali-closed">
-              <IoLockClosedOutline /> Registration Closed • Prize Distribution Soon!
-            </div>
-
-            <a href="#how-to-participate" className="btn-diwali-secondary">
-              <FaUtensils /> How to Participate
-            </a>
-
-            <a
-              href="https://www.instagram.com/chithirai.creations"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-diwali-instagram"
-            >
-              <FaInstagram /> Collab on Instagram
-            </a>
-          </div>
-
-          {/* Slogan pill */}
-          <div className="festive-motto-pill" data-aos="fade-up" data-aos-delay="450">
-            <span>✨ Make it. Record it. Share it. Win it! ✨</span>
-          </div>
-
-          {/* Interactive Crackers Hint */}
-          <div className="tap-crackers-hint" data-aos="fade-up" data-aos-delay="500">
-            <FaFire className="fire-icon-hint" /> Tap anywhere on screen to burst Diwali crackers!
           </div>
         </div>
       </section>
 
       {/* ========================================================
-          GRAND CELEBRATION SHOWCASE: /src/assets/foot.png
-         ======================================================== */}
-      <section className="celebration-showcase-section py-5" id="celebrations">
-        <div className="container">
-          <div className="text-center mb-4" data-aos="fade-up">
-            <div className="section-mini-pill">
-              <IoSparkles /> Grand Moments
-            </div>
-            <h2 className="section-main-heading">
-              Celebrate With <span className="gold-shimmer-text">Chithirai Creations</span>
-            </h2>
-            <p className="section-lead-text">
-              Spreading festive smiles, delicious traditions, and unforgettable memories across Tamil Nadu!
-            </p>
-          </div>
+          SECTION 2: "THE NEW YEAR" • REGISTRATION OPEN SOON
+          Scrolling below brings the Bull gliding smoothly Left -> Right
+          into the right side right beside the Countdown Card!
+          ======================================================== */}
+      <section className="newyear-countdown-section" id="newyear-countdown">
+        <div className="floating-neon-decor delay-2" style={{ top: "10%", right: "10%" }}>
+          <NeonGlassesIcon variant="cyan" size={72} />
+        </div>
 
-          <div className="celebration-photo-card" data-aos="zoom-in">
-            <div className="photo-inner-frame">
+        <div className="container position-relative">
+          <div className="newyear-split-grid">
+            {/* Left Side: Bouncing "The New Year / Register Open Soon" + Countdown */}
+            <div className="newyear-spotlight-card" data-aos="fade-right">
+              <div className="up-down-badges-row">
+                <span className="up-down-float-badge">
+                  🎉 THE NEW YEAR • WELCOME 2027
+                </span>
+                <span className="up-down-float-badge crimson-variant">
+                  🎟️ REGISTER OPEN SOON!
+                </span>
+              </div>
+
+              <h2 className="marquee-title-serif" style={{ fontSize: "clamp(2rem, 4.2vw, 3.2rem)", marginBottom: "12px" }}>
+                Welcome 2027 in Style!
+              </h2>
+              <p style={{ color: "rgba(255,247,230,0.9)", fontSize: "1.02rem", lineHeight: 1.65, marginBottom: "16px" }}>
+                Madurai’s biggest <strong>100% Non-Alcoholic New Year Vibe Party</strong> is back on{" "}
+                <strong style={{ color: "#f7d05b" }}>31 December 2026</strong> at{" "}
+                <strong style={{ color: "#f7d05b" }}>Party Hall, Madurai</strong>. Passes &amp; online
+                registrations will open very soon — stay tuned or reach out to book group slots!
+              </p>
+
+              {/* Live Countdown to New Year's Eve 2026 */}
+              <div className="countdown-grid-4">
+                <div className="countdown-box">
+                  <span>{String(timeLeft.days).padStart(2, "0")}</span>
+                  <small>Days</small>
+                </div>
+                <div className="countdown-box">
+                  <span>{String(timeLeft.hours).padStart(2, "0")}</span>
+                  <small>Hours</small>
+                </div>
+                <div className="countdown-box">
+                  <span>{String(timeLeft.mins).padStart(2, "0")}</span>
+                  <small>Minutes</small>
+                </div>
+                <div className="countdown-box">
+                  <span>{String(timeLeft.secs).padStart(2, "0")}</span>
+                  <small>Seconds</small>
+                </div>
+              </div>
+
+              <div className="d-flex flex-wrap gap-3 align-items-center mt-3">
+                <a
+                  href="https://wa.me/917010240042?text=Hi%20Chithirai%20Creations!%20I%20want%20to%20know%20when%20Ready%20Ah%20Maame%20Welcome%202027%20passes%20open."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-register-soon-pill"
+                >
+                  <FaWhatsapp /> Notify Me on WhatsApp
+                </a>
+                <span style={{ fontSize: "0.88rem", color: "#ffe484", fontWeight: 700 }}>
+                  <IoLocationOutline /> Party Hall, Madurai • 31 Dec 2026
+                </span>
+              </div>
+            </div>
+
+              {/* Right Side Reserved Space for the Single Jumping Bull Landing on the Right */}
+              <div className="newyear-bull-desktop-slot" aria-hidden="true" />
+            </div>
+          </div>
+        </section>
+      </div>
+
+      {/* ========================================================
+          SECTION 3: THE EVENT & FEATURED EXPERIENCE ZONES (PDF PAGE 2)
+          ======================================================== */}
+      <section className="the-event-section" id="the-event">
+        <div className="floating-neon-decor" style={{ top: "8%", right: "6%" }}>
+          <NeonGlassesIcon variant="pink" size={82} />
+        </div>
+        <div className="floating-neon-decor delay-1" style={{ bottom: "12%", left: "5%" }}>
+          <NeonGlassesIcon variant="cyan" size={74} />
+        </div>
+
+        <div className="container position-relative" style={{ zIndex: 2 }}>
+          <div className="event-intro-with-bull" data-aos="fade-up">
+            <div className="event-intro-text-col">
+              <div className="section-mini-pill">
+                <IoMusicalNotesOutline /> Chithirai Creations Presents
+              </div>
+              <h2 className="section-main-heading marquee-title-serif">The Event</h2>
+              <p className="section-lead-text" style={{ marginLeft: 0, textAlign: "left" }}>
+                A 100% non-alcoholic New Year vibe party for families, children, youngsters and senior guests.
+                The 2026 edition recorded <strong style={{ color: "#f7d05b" }}>700+ walk-ins</strong>.
+              </p>
+            </div>
+            <div className="section-bull-pedestal" data-aos="zoom-in">
               <img
-                src={footImg}
-                alt="Chithirai Creations Celebration Stage"
-                className="celebration-main-photo"
+                src={bullPointingImg}
+                alt="Ready Ah Maame Pointing Bull"
+                className="section-static-bull bull-pose-pointing"
               />
-              <div className="photo-bottom-glow-bar">
-                <div className="photo-title-wrap">
-                  <span className="photo-festive-tag">🎉 DIWALI CELEBRATION MOMENTS</span>
-                  <h3 className="photo-banner-heading">Digital Diwali Palagaram Villa 2026</h3>
-                  <p className="photo-banner-sub">
-                    Showcase your traditional sweets, upload your reels &amp; photos, and win prizes worth ₹1,00,000 (1 Lakh)!
-                  </p>
+              <div className="static-bull-ground-glow" />
+            </div>
+          </div>
+
+          {/* 8 Highlight Features from PDF Page 2 */}
+          <div className="event-features-grid-8">
+            {eventFeatures.map((feat, idx) => (
+              <div
+                key={idx}
+                className="event-feature-outline-card"
+                data-aos="fade-up"
+                data-aos-delay={(idx % 4) * 80}
+              >
+                <div className="feature-icon-circle">{feat.icon}</div>
+                <div className="feature-text-col">
+                  <h4>{feat.title}</h4>
+                  <p>{feat.desc}</p>
                 </div>
-                <div className="btn-photo-register-closed">
-                  🏆 Contest Closed • Prize Distribution Soon
-                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Featured Experience Zones */}
+          <div className="experience-zones-wrap">
+            <div className="zones-subhead" data-aos="fade-up">
+              FEATURED EXPERIENCE ZONES
+            </div>
+            <div className="experience-zones-grid">
+              <div className="gold-zone-card" data-aos="zoom-in" data-aos-delay="100">
+                <span className="zone-eyebrow">⚡ INTERACTIVE GAME</span>
+                <h3>Buzzer Gamer</h3>
+                <p>Wire-loop reflex challenge with sound and light buzzers.</p>
+              </div>
+
+              <div className="gold-zone-card" data-aos="zoom-in" data-aos-delay="200">
+                <span className="zone-eyebrow">🎈 FUN FOR CHILDREN</span>
+                <h3>Inflatable Play Zone</h3>
+                <p>Giant colourful slide and bounce arena, supervised.</p>
               </div>
             </div>
           </div>
@@ -255,375 +489,135 @@ export default function Landing() {
       </section>
 
       {/* ========================================================
-          HOW TO PARTICIPATE (4 CONNECTED STEPS)
-         ======================================================== */}
-      <section className="how-to-participate-section py-5" id="how-to-participate">
-        <div className="container">
-          <div className="text-center mb-5" data-aos="fade-up">
-            <div className="section-mini-pill">
-              <FaUtensils /> Easy 4-Step Process
-            </div>
-            <h2 className="section-main-heading">
-              How To <span className="gold-shimmer-text">Participate?</span>
-            </h2>
-            <p className="section-lead-text">
-              Follow these 4 simple steps from your kitchen to celebrate Diwali and win grand prizes worth ₹1,00,000!
-            </p>
-          </div>
-
-          <div className="steps-process-row four-steps-grid">
-            {/* Step 1 */}
-            <div className="step-process-card" data-aos="fade-up" data-aos-delay="100">
-              <div className="step-num-bubble">01</div>
-              <div className="step-icon-wrap">👨‍🍳</div>
-              <h3>1. Make Your Dish</h3>
-              <p className="step-lead-desc">
-                Make <strong>ONE unique Diwali sweet or snack</strong> yourself with authentic festive flavor and love.
-              </p>
-            </div>
-
-            <div className="step-connector-arrow">➔</div>
-
-            {/* Step 2 */}
-            <div className="step-process-card" data-aos="fade-up" data-aos-delay="200">
-              <div className="step-num-bubble">02</div>
-              <div className="step-icon-wrap">📱</div>
-              <h3>2. Reel &amp; 5 Photos</h3>
-              <p className="step-lead-desc">
-                Record a <strong>Reel (90 sec, you in it)</strong> &amp; click <strong>5 Photos</strong> on mobile in this order:
-              </p>
-              <div className="photo-order-grid">
-                <div className="order-grid-item"><span className="order-idx">1</span> Ingredients</div>
-                <div className="order-grid-item"><span className="order-idx">2</span> Making</div>
-                <div className="order-grid-item"><span className="order-idx">3</span> SVS in Use</div>
-                <div className="order-grid-item"><span className="order-idx">4</span> Dish</div>
-                <div className="order-grid-item span-full"><span className="order-idx">5</span> Final Dish with You</div>
-              </div>
-            </div>
-
-            <div className="step-connector-arrow">➔</div>
-
-            {/* Step 3 */}
-            <div className="step-process-card highlight-step" data-aos="fade-up" data-aos-delay="300">
-              <div className="step-num-bubble">03</div>
-              <div className="step-icon-wrap">📝</div>
-              <h3>3. Upload &amp; List Out</h3>
-              <div className="step-bullets-list">
-                <div className="step-bullet-item">
-                  <strong>📸 Photo:</strong> Write all ingredients &amp; cooking procedure in description.
-                </div>
-                <div className="step-bullet-item">
-                  <strong>🎥 Reel:</strong> Explain all ingredients &amp; full procedure in your own voice.
-                </div>
-              </div>
-            </div>
-
-            <div className="step-connector-arrow">➔</div>
-
-            {/* Step 4 */}
-            <div className="step-process-card svs-step-card" data-aos="fade-up" data-aos-delay="400">
-              <div className="step-num-bubble">04</div>
-              <div className="step-icon-wrap">🤝</div>
-              <h3>4. SVS &amp; Collab</h3>
-              <div className="step-bullets-list">
-                <div className="step-bullet-item">
-                  <strong>Option 1:</strong> Use SVS product in photo or video.
-                </div>
-                <div className="step-bullet-item">
-                  <strong>Option 2:</strong> SVS slogan in description or spoken in reel.
-                </div>
-              </div>
-              <div className="collab-must-badge">
-                🤝 <strong>Collab with:</strong> @chithirai.creations &amp; @svsfoods
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ========================================================
-          PRIZES & CATEGORIES SECTION (REEL & PHOTO + TOP 50 HAMPERS)
-         ======================================================== */}
-      <section className="diwali-prizes-section py-5" id="prizes">
-        <div className="container">
-          <div className="text-center mb-5" data-aos="fade-up">
-            <div className="section-mini-pill">
-              <FaAward /> Rewards &amp; Recognition
-            </div>
-            <h2 className="section-main-heading">
-              Contest Categories &amp; <span className="gold-shimmer-text">Prizes</span>
-            </h2>
-            <p className="section-lead-text">
-              Total Prizes Worth ₹1,00,000 (1 Lakh!) + Exclusive ₹250 SVS Gift Hampers for 50 People!
-            </p>
-          </div>
-
-          <div className="row g-4 justify-content-center">
-            {/* Reel Category */}
-            <div className="col-lg-6 col-md-6" data-aos="fade-up" data-aos-delay="100">
-              <div className="prize-podium-card reel-category-card">
-                <div className="category-header">
-                  <FaVideo className="cat-type-icon" />
-                  <h3>REEL CATEGORY</h3>
-                </div>
-
-                <div className="winners-list">
-                  <div className="winner-rank-item rank-gold">
-                    <div className="rank-badge">🥇 1st</div>
-                    <div className="rank-details">
-                      <h4>Winner</h4>
-                    </div>
-                  </div>
-
-                  <div className="winner-rank-item rank-silver">
-                    <div className="rank-badge">🥈 2nd</div>
-                    <div className="rank-details">
-                      <h4>First Runner-up</h4>
-                    </div>
-                  </div>
-
-                  <div className="winner-rank-item rank-bronze">
-                    <div className="rank-badge">🥉 3rd</div>
-                    <div className="rank-details">
-                      <h4>Second Runner-up</h4>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Photo Category */}
-            <div className="col-lg-6 col-md-6" data-aos="fade-up" data-aos-delay="200">
-              <div className="prize-podium-card photo-category-card">
-                <div className="category-header">
-                  <FaCamera className="cat-type-icon" />
-                  <h3>PHOTO CATEGORY</h3>
-                </div>
-
-                <div className="winners-list">
-                  <div className="winner-rank-item rank-gold">
-                    <div className="rank-badge">🥇 1st</div>
-                    <div className="rank-details">
-                      <h4>Winner</h4>
-                    </div>
-                  </div>
-
-                  <div className="winner-rank-item rank-silver">
-                    <div className="rank-badge">🥈 2nd</div>
-                    <div className="rank-details">
-                      <h4>First Runner-up</h4>
-                    </div>
-                  </div>
-
-                  <div className="winner-rank-item rank-bronze">
-                    <div className="rank-badge">🥉 3rd</div>
-                    <div className="rank-details">
-                      <h4>Second Runner-up</h4>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Top 50 Participants Benefit Feature Card */}
-          <div className="top-50-hamper-banner mt-5" data-aos="zoom-in">
-            <div className="hamper-badge">🎁 SPECIAL PARTICIPANT BENEFIT</div>
-            <h3 className="hamper-heading">Top 50 High Scorers Get ₹250 SVS Gift Hamper Packs!</h3>
-            <p className="hamper-desc">
-              50 participants who get higher marks from our jury will receive an exclusive
-              <strong> SVS Festive Gift Hamper Pack worth ₹250 each (for 50 people)</strong>! Everyone has an extraordinary chance to win!
-            </p>
-            <div className="btn-hamper-register-closed">
-              🎁 Submissions Closed • Winner &amp; Prize Distribution Soon!
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ========================================================
-          ELIGIBILITY & CONDITIONS + JUDGING CRITERIA
-         ======================================================== */}
-      <section className="rules-judging-section py-5" id="rules">
-        <div className="container">
-          <div className="row g-4">
-            {/* Eligibility & Conditions */}
-            <div className="col-lg-6" data-aos="fade-right">
-              <div className="rules-card">
-                <div className="rules-card-header">
-                  <MdShield className="rules-header-icon" />
-                  <h3>ELIGIBILITY AND GENERAL RULES</h3>
-                </div>
-
-                <ul className="conditions-list">
-                  <li>
-                    <IoCheckmarkCircle className="check-icon" />
-                    <span><strong>Minimum age:</strong> 4 years+ (no upper age limit, all genders welcome)</span>
-                  </li>
-                  <li>
-                    <IoCheckmarkCircle className="check-icon" />
-                    <span><strong>One Dish Only:</strong> Submit ONE unique Diwali sweet or snack dish only.</span>
-                  </li>
-                  <li>
-                    <IoCheckmarkCircle className="check-icon" />
-                    <span><strong>Contest Dates:</strong> Registration closed on <strong>15 Nov 2026</strong>. Video &amp; Photo submissions closed on <strong>22 Nov 2026</strong>. Jury grading in progress — <strong>Prize Distribution Announcing Soon!</strong></span>
-                  </li>
-                  <li>
-                    <IoCheckmarkCircle className="check-icon" />
-                    <span><strong>100% Own Content:</strong> Your own video and photos only. No AI-generated media, and no downloads from YouTube, Pinterest, Google, etc.</span>
-                  </li>
-                  <li>
-                    <IoCheckmarkCircle className="check-icon" />
-                    <span><strong>Reel Duration &amp; Clips:</strong> Reel must be exactly 90 seconds, with you in the whole reel, including all 5 clips in order.</span>
-                  </li>
-                  <li>
-                    <IoCheckmarkCircle className="check-icon" />
-                    <span><strong>Audio Rules:</strong> Standalone songs or BGM only is <strong>NOT allowed</strong>. No AI voices. (Own voiceover required explaining all steps).</span>
-                  </li>
-                  <li className="rule-alert-item">
-                    <span className="alert-bullet">❌</span>
-                    <span><strong>Fair Play Rule:</strong> Cooking influencers are strictly <strong>NOT eligible</strong>. Accounts with more than <strong>2,000 followers are also NOT eligible</strong>.</span>
-                  </li>
-                  <li className="rule-collab-item">
-                    <span className="alert-bullet">🤝</span>
-                    <span><strong>Collab is a MUST:</strong> COLLAB IS A MUST for every Photo and Reel entry. Collab with BOTH accounts: <strong>@chithirai.creations</strong> and <a href="https://www.instagram.com/svsfoods?mdxt=bzQ1czk1ZmtlaDd3" target="_blank" rel="noopener noreferrer">@svsfoods</a>.</span>
-                  </li>
-                  <li className="rule-fee-item">
-                    <span className="alert-bullet">💰</span>
-                    <span><strong>Entry Fee:</strong> ₹249 (Limited seats).</span>
-                  </li>
-                  <li className="rule-gift-item">
-                    <span className="alert-bullet">🎁</span>
-                    <span><strong>Special Benefit:</strong> Top 50 high scorers get a <strong>₹250 SVS Festive Gift Hamper Pack!</strong></span>
-                  </li>
-                </ul>
-              </div>
-            </div>
-
-            {/* Judging Criteria */}
-            <div className="col-lg-6" data-aos="fade-left">
-              <div className="judging-card">
-                <div className="rules-card-header">
-                  <MdOutlineLightbulb className="rules-header-icon text-warning" />
-                  <h3>JUDGING CRITERIA</h3>
-                </div>
-
-                <div className="criteria-list">
-                  <div className="criteria-item">
-                    <div className="criteria-icon">⭐</div>
-                    <div className="criteria-text">
-                      <h4>UNIQUENESS</h4>
-                      <p>Distinct taste, recipe origin or authentic heritage method</p>
-                    </div>
-                  </div>
-
-                  <div className="criteria-item">
-                    <div className="criteria-icon">💡</div>
-                    <div className="criteria-text">
-                      <h4>CREATIVITY</h4>
-                      <p>Original touches, creative plating, engaging presentation</p>
-                    </div>
-                  </div>
-
-                  <div className="criteria-item">
-                    <div className="criteria-icon">🍽️</div>
-                    <div className="criteria-text">
-                      <h4>PRESENTATION</h4>
-                      <p>Visual appeal of the festive sweet or snack</p>
-                    </div>
-                  </div>
-
-                  <div className="criteria-item">
-                    <div className="criteria-icon">⚙️</div>
-                    <div className="criteria-text">
-                      <h4>CONCEPT AND INNOVATION</h4>
-                      <p>Flavor balance, clever modern or traditional execution</p>
-                    </div>
-                  </div>
-
-                  <div className="criteria-item">
-                    <div className="criteria-icon">👁️</div>
-                    <div className="criteria-text">
-                      <h4>OVERALL VISUAL APPEAL</h4>
-                      <p>Clarity, neatness and aesthetic allure of the photo or reel</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ========================================================
-          SPONSOR SECTION (ONLY SVS TITLE SPONSOR)
-         ======================================================== */}
-      <section className="sponsors-showcase-section py-5">
+          SECTION 4: OFFICIAL SPONSOR SPOTLIGHT (COMPACT TAMIL SHOPPING MALLS)
+          ======================================================== */}
+      <section className="official-sponsor-section">
         <div className="container text-center">
           <div className="section-mini-pill" data-aos="fade-down">
-            ⭐ Official Title Partner
+            <FaAward /> Official Event Partner
           </div>
-          <h2 className="section-main-heading mb-4" data-aos="fade-up">
-            Powered By Our <span className="gold-shimmer-text">Title Sponsor</span>
+          <h2 className="section-main-heading marquee-title-serif mb-4" data-aos="fade-up">
+            Our Featured Sponsor
           </h2>
 
-          {/* SVS Title Sponsor Spotlight */}
-          <div className="title-sponsor-spotlight-card" data-aos="zoom-in">
-            <div className="spotlight-crown">
-              ⭐ TITLE SPONSOR ⭐
-            </div>
-            <div className="spotlight-logo-wrap">
+          <div className="sponsor-showcase-with-bull" data-aos="zoom-in">
+            <div className="section-bull-pedestal sponsor-bull-pedestal">
               <img
-                src={svsLogo}
-                alt="SVS Title Sponsor"
-                className="spotlight-svs-img"
+                src={bullArmsCrossedImg}
+                alt="Ready Ah Maame Proud Partner Bull"
+                className="section-static-bull bull-pose-sponsor"
               />
+              <div className="static-bull-ground-glow" />
             </div>
-            <p className="spotlight-caption">Proudly powering Digital Diwali Palagaram Villa 2026</p>
+
+            <div className="sponsor-spotlight-box">
+              <div className="sponsor-crown-badge">⭐ OFFICIAL PARTNER ⭐</div>
+              <img
+                src={tamilMallsLogo}
+                alt="தமிழ் ஷாப்பிங் மால்ஸ் - Tamil Shopping Malls"
+                className="sponsor-full-logo-img"
+              />
+              <p className="sponsor-box-caption">
+                தமிழ் ஷாப்பிங் மால்ஸ் • Supporting Ready Ah Maame – Welcome 2027, Madurai
+              </p>
+            </div>
           </div>
         </div>
       </section>
 
       {/* ========================================================
-          DISCOVER CHITHIRAI CREATIONS (ABOUT & EVENTS NAV CARDS)
-         ======================================================== */}
-      <section className="discover-more-section py-5">
+          SECTION 5: LET'S MAKE WELCOME 2027 UNFORGETTABLE (PDF PAGE 4)
+          ======================================================== */}
+      <section className="welcome-contact-section" id="contact-details">
+        <div className="container position-relative" style={{ zIndex: 2 }}>
+          <div className="text-center" data-aos="fade-up">
+            <div className="section-mini-pill">
+              <IoCalendarOutline /> Event Brief &amp; Contact
+            </div>
+            <h2 className="section-main-heading marquee-title-serif">
+              Let’s make Welcome 2027 unforgettable
+            </h2>
+            <p className="section-lead-text">
+              Be part of a high-energy, non-alcoholic celebration that brings families and the wider Madurai
+              community together, with sustained visibility across digital promotions and on-ground branding.
+            </p>
+          </div>
+
+          <div className="contact-bull-layout" data-aos="zoom-in">
+            <div className="event-summary-table-card">
+              {summaryRows.map((row, idx) => (
+                <div key={idx} className="summary-row-item">
+                  <div className="summary-row-label">{row.label}</div>
+                  <div className="summary-row-value">{row.value}</div>
+                </div>
+              ))}
+            </div>
+
+            <div className="section-bull-pedestal contact-bull-pedestal">
+              <img
+                src={bullChillImg}
+                alt="Ready Ah Maame Chill Pose Bull"
+                className="section-static-bull bull-pose-chill"
+              />
+              <div className="static-bull-ground-glow" />
+            </div>
+          </div>
+
+          <div className="thank-you-gold-pill" data-aos="fade-up">
+            Thank you for celebrating with Chithirai Creations!
+          </div>
+        </div>
+      </section>
+
+      {/* ========================================================
+          SECTION 6: DISCOVER MORE (ABOUT & PAST EVENTS)
+          ======================================================== */}
+      <section className="discover-more-section">
         <div className="container">
-          <div className="row g-4">
-            <div className="col-lg-6" data-aos="fade-right">
-              <div className="discover-card about-discover-card">
-                <div className="discover-content">
-                  <span className="discover-mini-tag">OUR STORY &amp; VISION</span>
-                  <h3>About Chithirai Creations</h3>
-                  <p>
-                    A registered events company founded by dynamic influencers bringing joy, celebrating
-                    Madurai's heritage, and empowering emerging brands and community talent.
-                  </p>
-                  <Link to="/about" className="btn-discover-link">
-                    Explore About Us <FaArrowRight />
-                  </Link>
-                </div>
+          <div className="row g-4 align-items-center">
+            <div className="col-lg-5" data-aos="fade-right">
+              <div className="discover-card">
+                <span className="discover-mini-tag">OUR STORY &amp; VISION</span>
+                <h3>About Chithirai Creations</h3>
+                <p>
+                  A registered events company founded by dynamic influencers bringing joy, celebrating Madurai's
+                  heritage, and empowering emerging brands and community talent.
+                </p>
+                <Link to="/about" className="btn-discover-link">
+                  Explore About Us <FaArrowRight />
+                </Link>
               </div>
             </div>
 
-            <div className="col-lg-6" data-aos="fade-left">
-              <div className="discover-card events-discover-card">
-                <div className="discover-content">
-                  <span className="discover-mini-tag">OUR SIGNATURE PRODUCTIONS</span>
-                  <h3>Past Event Highlights</h3>
-                  <p>
-                    Celebrating Madurai's greatest memories: <strong>Maduraiyin Samayal Rani</strong>, <strong>Chithirai Thiruvizha Contest</strong>, <strong>Ready Ah Mamay New Party</strong>, and <strong>Blackcaps Cricket Tournament Season 2</strong>!
-                  </p>
-                  <div className="past-events-inline-chips mb-3">
-                    <span className="event-chip">👑 Samayal Rani</span>
-                    <span className="event-chip">🪔 Thiruvizha Contest</span>
-                    <span className="event-chip">🎉 Ready Ah Mamay</span>
-                    <span className="event-chip">🏏 Blackcaps Season 2</span>
-                  </div>
-                  <Link to="/events" className="btn-discover-link">
-                    Explore All Past Events <FaArrowRight />
-                  </Link>
+            <div className="col-lg-2 text-center" data-aos="zoom-in">
+              <div className="discover-bull-center">
+                <img
+                  src={bullSquatImg}
+                  alt="Ready Ah Maame Shaka Pose Bull"
+                  className="section-static-bull bull-pose-squat"
+                />
+                <div className="static-bull-ground-glow" />
+              </div>
+            </div>
+
+            <div className="col-lg-5" data-aos="fade-left">
+              <div className="discover-card">
+                <span className="discover-mini-tag">OUR SIGNATURE PRODUCTIONS</span>
+                <h3>Past &amp; Diwali Events</h3>
+                <p>
+                  Celebrating Madurai's greatest memories: <strong>Digital Diwali Palagaram Villa</strong>,{" "}
+                  <strong>Maduraiyin Samayal Rani</strong>, <strong>Chithirai Thiruvizha Contest</strong>,
+                  and <strong>Ready Ah Maame 2026 (700+ Walk-ins)</strong>!
+                </p>
+                <div className="past-events-inline-chips mb-3">
+                  <span className="event-chip">🪔 Digital Diwali Villa</span>
+                  <span className="event-chip">👑 Samayal Rani</span>
+                  <span className="event-chip">🐂 Ready Ah Maame</span>
+                  <span className="event-chip">🏏 Blackcaps Season 2</span>
                 </div>
+                <Link to="/events" className="btn-discover-link">
+                  Explore All Events <FaArrowRight />
+                </Link>
               </div>
             </div>
           </div>
@@ -631,14 +625,14 @@ export default function Landing() {
       </section>
 
       {/* ========================================================
-          FOOTER SECTION
-         ======================================================== */}
-      <footer className="diwali-landing-footer py-4">
+          FOOTER
+          ======================================================== */}
+      <footer className="ram-landing-footer">
         <div className="container text-center">
-          <div className="footer-diya-center mb-3">
-            <DiyaIcon size={32} />
+          <div style={{ marginBottom: "10px", fontWeight: 800, color: "#f7d05b", letterSpacing: "2px", fontSize: "0.85rem" }}>
+            READY AH MAAME • WELCOME 2027 • MADURAI
           </div>
-          <p className="footer-copyright mb-3">
+          <p style={{ color: "rgba(255, 247, 230, 0.72)", fontSize: "0.9rem", marginBottom: "16px" }}>
             All Rights Reserved © Copyright 2026 • Chithirai Creations
           </p>
 
@@ -647,55 +641,32 @@ export default function Landing() {
               href="https://www.instagram.com/chithirai.creations?igsh=ZG15MnZzbXU1bWZu"
               target="_blank"
               rel="noopener noreferrer"
-              className="social-pill instagram"
+              className="social-pill"
             >
               <FaInstagram /> Instagram
             </a>
-
             <a
               href="https://wa.me/917010240042"
               target="_blank"
               rel="noopener noreferrer"
-              className="social-pill whatsapp"
+              className="social-pill"
             >
               <FaWhatsapp /> WhatsApp
             </a>
-
             <a
               href="https://youtube.com/@chithiraicreations?si=RyqEiTLtjW-MKKa4"
               target="_blank"
               rel="noopener noreferrer"
-              className="social-pill youtube"
+              className="social-pill"
             >
               <FaYoutube /> YouTube
             </a>
-
-            <a
-              href="mailto:chithiraicreations@gmail.com"
-              className="social-pill email"
-            >
-              ✉️ Email
+            <a href="mailto:chithiraicreationsofficial@gmail.com" className="social-pill">
+              <FaEnvelope /> Email
             </a>
           </div>
         </div>
       </footer>
-
-      {/* ========================================================
-          REGISTRATION MODAL DIALOG (SHOWS ONLY ON BUTTON CLICK)
-         ======================================================== */}
-      {showRegisterModal && (
-        <div
-          className="registration-modal-overlay"
-          onClick={() => setShowRegisterModal(false)}
-        >
-          <div
-            className="registration-modal-dialog"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <EventRegistrationForm onClose={() => setShowRegisterModal(false)} />
-          </div>
-        </div>
-      )}
     </div>
   );
 }

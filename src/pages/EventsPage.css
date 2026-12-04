@@ -1,10 +1,19 @@
 /* EventsPage.css */
 .events-page-wrapper {
-  background: radial-gradient(circle at 50% 10%, #1c0828 0%, #0c0414 60%, #05010a 100%);
+  background-color: #29060a;
+  background-image:
+    repeating-linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.025) 0px,
+      rgba(255, 255, 255, 0.025) 1px,
+      transparent 1px,
+      transparent 84px
+    ),
+    radial-gradient(circle at 50% 10%, #4d0e16 0%, #2b060b 55%, #170305 100%);
   color: #ffffff;
   min-height: 100vh;
   position: relative;
-  overflow-x: hidden;
+  overflow-x: clip;
   font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
 }
 
@@ -24,19 +33,19 @@
   padding-top: 100px;
 }
 
-/* LIVE EVENT BANNER (Digital Diwali Palagaram Villa) */
+/* LIVE EVENT BANNER (Ready Ah Maame - Welcome 2027) */
 .live-event-banner-section {
   padding: 30px 20px 20px;
 }
 
 .diwali-live-card {
-  background: linear-gradient(135deg, rgba(60, 15, 75, 0.85) 0%, rgba(25, 8, 35, 0.95) 100%);
-  border: 2px solid rgba(255, 215, 0, 0.45);
+  background: linear-gradient(135deg, rgba(64, 11, 17, 0.9) 0%, rgba(28, 4, 8, 0.96) 100%);
+  border: 2px solid rgba(247, 208, 91, 0.55);
   border-radius: 28px;
-  padding: 36px 42px;
+  padding: 34px 38px;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 30px rgba(255, 183, 77, 0.15);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 30px rgba(247, 208, 91, 0.16);
   backdrop-filter: blur(14px);
 }
 
@@ -227,10 +236,10 @@
 }
 
 .event-description-card {
-  background: rgba(25, 10, 36, 0.7);
-  border: 1px solid rgba(255, 215, 0, 0.25);
+  background: rgba(45, 7, 13, 0.84);
+  border: 1.5px solid rgba(247, 208, 91, 0.35);
   border-radius: 28px;
-  padding: 45px;
+  padding: 40px;
   backdrop-filter: blur(14px);
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
 }
@@ -299,8 +308,8 @@
 }
 
 .events-page-wrapper .detail-card {
-  background: rgba(36, 12, 50, 0.88) !important;
-  border: 1px solid rgba(255, 215, 0, 0.3) !important;
+  background: rgba(56, 10, 17, 0.88) !important;
+  border: 1px solid rgba(247, 208, 91, 0.35) !important;
   border-radius: 18px;
   padding: 24px 20px;
   text-align: center;
@@ -344,8 +353,8 @@
 }
 
 .events-page-wrapper .highlight-card {
-  background: rgba(28, 10, 42, 0.92) !important;
-  border: 1px solid rgba(255, 215, 0, 0.35) !important;
+  background: rgba(52, 9, 15, 0.92) !important;
+  border: 1px solid rgba(247, 208, 91, 0.38) !important;
   border-radius: 20px;
   padding: 30px 24px;
   text-align: center;
@@ -356,9 +365,9 @@
 
 .events-page-wrapper .highlight-card:hover {
   transform: translateY(-6px);
-  background: rgba(42, 14, 62, 0.96) !important;
-  border-color: #ffd700 !important;
-  box-shadow: 0 16px 40px rgba(255, 193, 7, 0.25) !important;
+  background: rgba(74, 13, 21, 0.96) !important;
+  border-color: #f7d05b !important;
+  box-shadow: 0 16px 40px rgba(247, 208, 91, 0.22) !important;
 }
 
 .highlight-icon {
@@ -369,7 +378,7 @@
 .events-page-wrapper .highlight-card h4 {
   font-size: 1.25rem;
   font-weight: 700;
-  color: #ffd700 !important;
+  color: #f7d05b !important;
   margin-bottom: 10px;
 }
 
@@ -392,13 +401,13 @@
 }
 
 .category-badge-card {
-  background: linear-gradient(135deg, rgba(50, 16, 70, 0.6), rgba(28, 8, 40, 0.8));
-  border: 1px solid rgba(255, 215, 0, 0.3);
-  border-radius: 16px;
-  padding: 20px 18px;
+  background: linear-gradient(135deg, rgba(64, 11, 18, 0.85), rgba(32, 5, 9, 0.95));
+  border: 1.5px solid rgba(247, 208, 91, 0.38);
+  border-radius: 18px;
+  padding: 22px 22px;
   display: flex;
-  align-items: center;
-  gap: 14px;
+  flex-direction: column;
+  gap: 10px;
   transition: all 0.3s ease;
 }
 
@@ -457,7 +466,7 @@
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(18, 5, 28, 0.65);
+  background: rgba(38, 6, 11, 0.72);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -533,12 +542,12 @@
 }
 
 .diwali-live-badge-card {
-  background: linear-gradient(145deg, rgba(50, 15, 65, 0.9), rgba(20, 6, 28, 0.95));
-  border: 2px solid #ffd700;
+  background: linear-gradient(145deg, rgba(66, 12, 19, 0.92), rgba(29, 4, 8, 0.96));
+  border: 2px solid #f7d05b;
   border-radius: 24px;
-  padding: 34px 24px;
+  padding: 26px 20px;
   text-align: center;
-  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6), 0 0 25px rgba(255, 215, 0, 0.25);
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6), 0 0 25px rgba(247, 208, 91, 0.25);
 }
 
 .live-trophy-badge {
@@ -588,10 +597,10 @@
 }
 
 .past-event-feature-card {
-  background: linear-gradient(145deg, rgba(35, 12, 45, 0.85) 0%, rgba(15, 5, 22, 0.95) 100%);
-  border: 1px solid rgba(255, 215, 0, 0.25);
+  background: linear-gradient(145deg, rgba(58, 10, 17, 0.88) 0%, rgba(24, 4, 7, 0.96) 100%);
+  border: 1.5px solid rgba(247, 208, 91, 0.35);
   border-radius: 20px;
-  padding: 30px 24px;
+  padding: 28px 24px;
   height: 100%;
   display: flex;
   flex-direction: column;
