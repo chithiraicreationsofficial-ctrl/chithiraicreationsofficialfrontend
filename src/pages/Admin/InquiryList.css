@@ -49,7 +49,9 @@
 }
 
 .action-btn-refresh,
+.action-btn-copy,
 .action-btn-export,
+.action-btn-excel,
 .action-btn-add-primary {
   display: inline-flex;
   align-items: center;
@@ -61,6 +63,7 @@
   cursor: pointer;
   transition: all 0.2s ease;
   border: none;
+  white-space: nowrap;
 }
 
 .action-btn-refresh {
@@ -83,6 +86,28 @@
 .action-btn-export:hover {
   background-color: #f0f9ff;
   border-color: #0284c7;
+}
+
+.action-btn-excel {
+  background-color: #ecfdf5;
+  color: #047857;
+  border: 1px solid #6ee7b7;
+}
+
+.action-btn-excel:hover {
+  background-color: #d1fae5;
+  border-color: #059669;
+}
+
+.action-btn-copy {
+  background-color: #eef2ff;
+  color: #4338ca;
+  border: 1px solid #c7d2fe;
+}
+
+.action-btn-copy:hover {
+  background-color: #e0e7ff;
+  border-color: #6366f1;
 }
 
 .action-btn-add-primary {
@@ -797,6 +822,28 @@
   justify-content: center;
   cursor: pointer;
   transition: all 0.2s ease;
+}
+
+.btn-action-copy {
+  height: 32px;
+  padding: 0 9px;
+  border-radius: 8px;
+  border: 1px solid #c7d2fe;
+  background-color: #eef2ff;
+  color: #4338ca;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-action-copy:hover {
+  background-color: #e0e7ff;
+  color: #312e81;
 }
 
 .btn-action-edit {

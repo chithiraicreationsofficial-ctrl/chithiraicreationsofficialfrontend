@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { inquiryAPI, getAdminInfo } from "../../services/apiService";
 import { toast } from "react-toastify";
+import { copyTextToClipboard, downloadExcelFile } from "../../utils/exportExcel";
 import "./InquiryList.css";
 import {
   FiSearch,
@@ -304,12 +305,36 @@ const InquiryList = () => {
     }
   };
 
-  // Copy Phone Number
-  const copyToClipboard = (text, id) => {
-    navigator.clipboard.writeText(text);
-    setCopiedId(id);
-    toast.info(`Copied: ${text}`);
-    setTimeout(() => setCopiedId(null), 2000);
+  // Copy Phone Number or Inquiry Text
+  const copyToClipboard = async (text, id) => {
+    const ok = await copyTextToClipboard(text);
+    if (ok) {
+      setCopiedId(id);
+      toast.info(`Copied: ${text}`);
+      setTimeout(() => setCopiedId(null), 2000);
+    } else {
+      toast.error("Failed to copy to clipboard");
+    }
+  };
+
+  // Copy all filtered inquiry contacts
+  const handleCopyAllInquiries = async () => {
+    if (!inquiries.length) {
+      toast.warn("No inquiry records to copy");
+      return;
+    }
+    const summaryText = inquiries
+      .map(
+        (item, idx) =>
+          `${idx + 1}. ${item.name || "Unknown Caller"} | ${item.phone} | ${formatStatusLabel(item.status)} | Calls: ${item.call_count || 1}${item.notes ? ` | ${item.notes}` : ""}`
+      )
+      .join("\n");
+    const ok = await copyTextToClipboard(summaryText);
+    if (ok) {
+      toast.success(`Copied ${inquiries.length} inquiry record(s) to clipboard!`);
+    } else {
+      toast.error("Failed to copy inquiry list");
+    }
   };
 
   // Clear all filters
@@ -387,6 +412,48 @@ const InquiryList = () => {
     toast.success("CSV file downloaded successfully");
   };
 
+  // Export Excel (.xls)
+  const handleExportExcel = () => {
+    if (!inquiries.length) {
+      toast.warn("No inquiry data to export");
+      return;
+    }
+
+    const headers = [
+      "#",
+      "Phone Number",
+      "Caller Name",
+      "Status",
+      "Call Count",
+      "Source",
+      "Notes",
+      "Contest Registration",
+      "Created Date",
+      "Last Call Date",
+    ];
+
+    const rows = inquiries.map((item, idx) => [
+      idx + 1,
+      item.phone,
+      item.name || "Unknown Caller",
+      formatStatusLabel(item.status),
+      item.call_count || 1,
+      item.source || "Direct Call",
+      item.notes || "",
+      item.diwaliRegistration ? `Token: ${item.diwaliRegistration.token}` : "Not Registered",
+      new Date(item.created_at).toLocaleString("en-IN"),
+      new Date(item.last_called_at || item.created_at).toLocaleString("en-IN"),
+    ]);
+
+    downloadExcelFile({
+      filename: `inquiries_report_${new Date().toISOString().split("T")[0]}.xls`,
+      sheetName: "Inquiry List",
+      headers,
+      rows,
+    });
+    toast.success("Excel file downloaded successfully");
+  };
+
   // Pagination calculations (Accessible: 10, 20, 50, ALL per page)
   const totalItems = inquiries.length;
   const effectivePageSize = pageSize === "ALL" ? (totalItems || 10) : Number(pageSize);
@@ -444,12 +511,30 @@ const InquiryList = () => {
           </button>
 
           <button
+            className="action-btn-copy"
+            onClick={handleCopyAllInquiries}
+            title="Copy filtered inquiries & numbers"
+          >
+            <FiCopy />
+            <span>Copy List</span>
+          </button>
+
+          <button
             className="action-btn-export"
             onClick={handleExportCSV}
             title="Export filtered inquiries to CSV"
           >
             <FiDownload />
             <span>Export CSV</span>
+          </button>
+
+          <button
+            className="action-btn-excel"
+            onClick={handleExportExcel}
+            title="Download filtered inquiries as Excel (.xls)"
+          >
+            <FiDownload />
+            <span>Download Excel</span>
           </button>
 
           <button
@@ -868,6 +953,20 @@ const InquiryList = () => {
                       {/* Actions */}
                       <td className="col-actions">
                         <div className="action-buttons-wrap">
+                          <button
+                            className="btn-action-copy"
+                            onClick={() =>
+                              copyToClipboard(
+                                `${inq.name || "Unknown"} | ${inq.phone} | ${formatStatusLabel(inq.status)}${inq.notes ? ` | ${inq.notes}` : ""}`,
+                                `row-${inq.id}`
+                              )
+                            }
+                            title="Copy Full Inquiry Row"
+                          >
+                            <FiCopy size={14} />
+                            <span>{copiedId === `row-${inq.id}` ? "Copied" : "Copy"}</span>
+                          </button>
+
                           <button
                             className="btn-action-edit"
                             onClick={() => openEditModal(inq)}

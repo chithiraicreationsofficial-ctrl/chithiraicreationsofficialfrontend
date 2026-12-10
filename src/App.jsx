@@ -81,7 +81,7 @@ function App() {
             {/* <Route path="dashboard" element={<Dashboard />} /> */}
             {/* <Route path="diwali-registrations" element={<DiwaliRegistrations />} /> */}
             {/* <Route path="score-card" element={<ScoreCard />} /> */}
-            {/* <Route path="inquiries" element={<InquiryList />} /> */}
+            <Route path="inquiries" element={<InquiryList />} />
             <Route path="tickets" element={<AllTickets />} />
             <Route path="verification" element={<TicketVerification />} />
             <Route path="payments" element={<Payments />} />

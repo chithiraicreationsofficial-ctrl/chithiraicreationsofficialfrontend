@@ -45,7 +45,7 @@ const AdminLayout = () => {
         { path: "/admin/welcome2027-registrations", label: "2027 Registrations", icon: "📋" },
         // { path: "/admin/diwali-registrations", label: "Diwali Registrations", icon: "🪔" },
         // { path: "/admin/score-card", label: "Score Card", icon: "🏆" },
-        // { path: "/admin/inquiries", label: "Inquiry List", icon: "📞" },
+        { path: "/admin/inquiries", label: "Inquiry List", icon: "📞" },
         { path: "/admin/profile", label: "My Profile", icon: "👤" },
         ...(adminInfo.role === "super_admin"
           ? [{ path: "/admin/manage-admins", label: "Manage Admins", icon: "👥" }]

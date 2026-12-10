@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import {
   FiCheckCircle,
+  FiCopy,
   FiDownload,
   FiEye,
   FiFilter,
@@ -13,6 +14,7 @@ import {
   FiTrash2,
 } from "react-icons/fi";
 import { API_ORIGIN, welcome2027API } from "../../services/apiService";
+import { copyTextToClipboard, downloadExcelFile } from "../../utils/exportExcel";
 import "./Welcome2027.css";
 
 const formatINR = (val) =>
@@ -46,6 +48,7 @@ export default function Welcome2027Registrations() {
   const [selectedBooking, setSelectedBooking] = useState(null);
   const [emailOverride, setEmailOverride] = useState("");
   const [sendingId, setSendingId] = useState(null);
+  const [copiedId, setCopiedId] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [checkInTarget, setCheckInTarget] = useState(null);
   const [batchAdults, setBatchAdults] = useState(0);
@@ -182,7 +185,7 @@ export default function Welcome2027Registrations() {
     link.click();
   };
 
-  const exportCSV = () => {
+  const getExportTableData = () => {
     const headers = [
       "Booking ID",
       "Name",
@@ -235,6 +238,12 @@ export default function Welcome2027Registrations() {
       r.created_at ? new Date(r.created_at).toLocaleString("en-IN") : "",
     ]);
 
+    return { headers, rows };
+  };
+
+  const exportCSV = () => {
+    const { headers, rows } = getExportTableData();
+
     const csv = [headers, ...rows]
       .map((row) => row.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","))
       .join("\n");
@@ -246,6 +255,46 @@ export default function Welcome2027Registrations() {
     link.download = `welcome2027-registrations-${new Date().toISOString().split("T")[0]}.csv`;
     link.click();
     URL.revokeObjectURL(url);
+  };
+
+  const exportExcel = () => {
+    if (!registrations.length) return;
+    const { headers, rows } = getExportTableData();
+    downloadExcelFile({
+      filename: `welcome2027-registrations-${new Date().toISOString().split("T")[0]}.xls`,
+      sheetName: "Registrations",
+      headers,
+      rows,
+    });
+    toast.success("Excel file downloaded");
+  };
+
+  const handleCopyRow = async (row) => {
+    const text = `${row.booking_id} | ${row.name} | ${row.phone}${row.email ? ` | ${row.email}` : ""} | Guests: ${row.total_headcount} (${row.adult_count}A/${row.kids_count}K) | ${formatINR(row.total_amount)} | ${row.payment_status}`;
+    const ok = await copyTextToClipboard(text);
+    if (ok) {
+      setCopiedId(row.booking_id);
+      toast.success(`Copied ${row.booking_id}`);
+      setTimeout(() => setCopiedId(null), 2000);
+    } else {
+      toast.error("Copy failed");
+    }
+  };
+
+  const handleCopyAll = async () => {
+    if (!registrations.length) return;
+    const text = registrations
+      .map(
+        (r, i) =>
+          `${i + 1}. ${r.booking_id} | ${r.name} | ${r.phone} | Guests: ${r.total_headcount} | ${formatINR(r.total_amount)} | ${r.payment_status}`
+      )
+      .join("\n");
+    const ok = await copyTextToClipboard(text);
+    if (ok) {
+      toast.success(`Copied ${registrations.length} registration(s)`);
+    } else {
+      toast.error("Copy failed");
+    }
   };
 
   return (
@@ -271,10 +320,26 @@ export default function Welcome2027Registrations() {
           <button
             type="button"
             className="w27-btn w27-btn-secondary"
+            onClick={handleCopyAll}
+            disabled={registrations.length === 0}
+          >
+            <FiCopy /> Copy List
+          </button>
+          <button
+            type="button"
+            className="w27-btn w27-btn-secondary"
             onClick={exportCSV}
             disabled={registrations.length === 0}
           >
             <FiDownload /> Export CSV
+          </button>
+          <button
+            type="button"
+            className="w27-btn w27-btn-success"
+            onClick={exportExcel}
+            disabled={registrations.length === 0}
+          >
+            <FiDownload /> Download Excel
           </button>
           <button
             type="button"
@@ -598,6 +663,15 @@ export default function Welcome2027Registrations() {
 
                     <td>
                       <div className="w27-action-stack">
+                        <button
+                          type="button"
+                          className="w27-btn w27-btn-secondary w27-btn-sm"
+                          onClick={() => handleCopyRow(row)}
+                          title="Copy Booking ID & Guest Details"
+                        >
+                          <FiCopy /> {copiedId === row.booking_id ? "Copied" : "Copy"}
+                        </button>
+
                         <button
                           type="button"
                           className="w27-btn w27-btn-secondary w27-btn-sm"
