@@ -362,13 +362,8 @@ const InquiryList = () => {
     }
   };
 
-  // Export CSV
-  const handleExportCSV = () => {
-    if (!inquiries.length) {
-      toast.warn("No inquiry data to export");
-      return;
-    }
-
+  // Shared export data builder for CSV and Excel
+  const getExportTableData = () => {
     const headers = [
       "#",
       "Phone Number",
@@ -377,7 +372,7 @@ const InquiryList = () => {
       "Call Count",
       "Source",
       "Notes",
-      "Contest Registration",
+      "Welcome 2027 Booking",
       "Created Date",
       "Last Call Date",
     ];
@@ -385,26 +380,44 @@ const InquiryList = () => {
     const rows = inquiries.map((item, idx) => [
       idx + 1,
       item.phone,
-      `"${(item.name || "").replace(/"/g, '""')}"`,
-      item.status,
+      item.name || "Unknown Caller",
+      formatStatusLabel(item.status),
       item.call_count || 1,
       item.source || "Direct Call",
-      `"${(item.notes || "").replace(/"/g, '""')}"`,
-      item.diwaliRegistration ? `Token: ${item.diwaliRegistration.token}` : "Not Registered",
-      new Date(item.created_at).toLocaleString(),
-      new Date(item.last_called_at || item.created_at).toLocaleString(),
+      item.notes || "",
+      item.welcome2027Registration
+        ? `${item.welcome2027Registration.booking_id} (${item.welcome2027Registration.total_headcount || 1} Guests)`
+        : "Not Booked",
+      new Date(item.created_at).toLocaleString("en-IN"),
+      new Date(item.last_called_at || item.created_at).toLocaleString("en-IN"),
     ]);
 
+    return { headers, rows };
+  };
+
+  // Export CSV
+  const handleExportCSV = () => {
+    if (!inquiries.length) {
+      toast.warn("No inquiry data to export");
+      return;
+    }
+
+    const { headers, rows } = getExportTableData();
     const csvContent =
       "data:text/csv;charset=utf-8," +
-      [headers.join(","), ...rows.map((e) => e.join(","))].join("\n");
+      [
+        headers.join(","),
+        ...rows.map((row) =>
+          row.map((val) => `"${String(val ?? "").replace(/"/g, '""')}"`).join(",")
+        ),
+      ].join("\n");
 
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
     link.setAttribute(
       "download",
-      `inquiries_report_${new Date().toISOString().split("T")[0]}.csv`
+      `welcome2027_inquiries_${new Date().toISOString().split("T")[0]}.csv`
     );
     document.body.appendChild(link);
     link.click();
@@ -419,35 +432,10 @@ const InquiryList = () => {
       return;
     }
 
-    const headers = [
-      "#",
-      "Phone Number",
-      "Caller Name",
-      "Status",
-      "Call Count",
-      "Source",
-      "Notes",
-      "Contest Registration",
-      "Created Date",
-      "Last Call Date",
-    ];
-
-    const rows = inquiries.map((item, idx) => [
-      idx + 1,
-      item.phone,
-      item.name || "Unknown Caller",
-      formatStatusLabel(item.status),
-      item.call_count || 1,
-      item.source || "Direct Call",
-      item.notes || "",
-      item.diwaliRegistration ? `Token: ${item.diwaliRegistration.token}` : "Not Registered",
-      new Date(item.created_at).toLocaleString("en-IN"),
-      new Date(item.last_called_at || item.created_at).toLocaleString("en-IN"),
-    ]);
-
+    const { headers, rows } = getExportTableData();
     downloadExcelFile({
-      filename: `inquiries_report_${new Date().toISOString().split("T")[0]}.xls`,
-      sheetName: "Inquiry List",
+      filename: `welcome2027_inquiries_${new Date().toISOString().split("T")[0]}.xls`,
+      sheetName: "New Year Inquiries",
       headers,
       rows,
     });
@@ -488,10 +476,10 @@ const InquiryList = () => {
       <div className="inquiry-header-row">
         <div className="inquiry-title-wrap">
           <h2>
-            <span className="title-icon">📞</span> Inquiry & Call Management
+            <span className="title-icon">📞</span> Welcome 2027 Inquiry & Call Management
           </h2>
           <p className="inquiry-subtitle">
-            Log incoming calls, track caller status from inquiry to registered participant, and manage follow-ups.
+            Log incoming New Year 2027 booking calls, track leads from inquiry to confirmed pass, and manage follow-ups.
           </p>
         </div>
 
@@ -627,7 +615,7 @@ const InquiryList = () => {
             <p>Registered User</p>
           </div>
           <div className="stat-card-footer">
-            <span>Successfully registered in contest</span>
+            <span>Booked for Welcome 2027</span>
           </div>
         </div>
 
@@ -773,7 +761,7 @@ const InquiryList = () => {
                 <th style={{ minWidth: "150px" }}>Caller Name</th>
                 <th style={{ minWidth: "180px" }}>Status (Manual Change)</th>
                 <th style={{ minWidth: "130px" }}>Calls Received</th>
-                <th style={{ minWidth: "220px" }}>Contest & Notes</th>
+                <th style={{ minWidth: "220px" }}>Booking & Notes</th>
                 <th style={{ minWidth: "150px" }}>Date & Time</th>
                 <th style={{ minWidth: "120px", textAlign: "center" }}>Actions</th>
               </tr>
@@ -809,7 +797,7 @@ const InquiryList = () => {
               ) : (
                 paginatedInquiries.map((inq, index) => {
                   const isRegistered =
-                    inq.isRegisteredUser || !!inq.diwaliRegistration;
+                    inq.isRegisteredUser || !!inq.welcome2027Registration;
 
                   return (
                     <tr key={inq.id} className="inquiry-table-row">
@@ -900,21 +888,21 @@ const InquiryList = () => {
                         </div>
                       </td>
 
-                      {/* Contest Link & Notes */}
+                      {/* Booking Link & Notes */}
                       <td className="col-notes">
                         <div className="notes-container">
                           {isRegistered && (
                             <div className="contest-linked-badge">
-                              <span className="star-icon">✨</span>
+                              <span className="star-icon">🎟️</span>
                               <span>
-                                {inq.diwaliRegistration ? (
+                                {inq.welcome2027Registration ? (
                                   <>
-                                    <strong>{inq.diwaliRegistration.token}</strong> (
-                                    {inq.diwaliRegistration.category}) -{" "}
-                                    {inq.diwaliRegistration.sweet_name}
+                                    <strong>{inq.welcome2027Registration.booking_id}</strong> •{" "}
+                                    {inq.welcome2027Registration.total_headcount || 1} Guest(s) •{" "}
+                                    {inq.welcome2027Registration.payment_status || "PAID"}
                                   </>
                                 ) : (
-                                  "Registered Participant"
+                                  "Booked for Welcome 2027"
                                 )}
                               </span>
                             </div>
@@ -1180,7 +1168,7 @@ const InquiryList = () => {
                 <label>Call Notes / Remarks</label>
                 <textarea
                   rows="3"
-                  placeholder="e.g. Asked about photo submission criteria, interested in Diwali sweet contest..."
+                  placeholder="e.g. Asked about Welcome 2027 New Year party tickets, group or bulk booking..."
                   value={formData.notes}
                   onChange={(e) =>
                     setFormData({ ...formData, notes: e.target.value })
