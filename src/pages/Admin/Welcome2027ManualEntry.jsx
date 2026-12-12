@@ -299,9 +299,12 @@ export default function Welcome2027ManualEntry() {
       const res = await welcome2027API.createRegistration(requestPayload);
       if (res.data?.success) {
         const booking = res.data.data?.booking;
+        const emailPending = !!res.data.data?.emailPending;
         setCreatedBooking(booking);
         if (booking?.email_sent) {
           toast.success(`Created ${booking.booking_id} & emailed QR pass!`);
+        } else if (emailPending) {
+          toast.success(res.data.message || `Booking ${booking?.booking_id} created! Email sending in background.`);
         } else if (form.sendEmail) {
           toast(res.data.message || "Booking saved, check email delivery status", { icon: "⚠️" });
         } else {
@@ -321,7 +324,11 @@ export default function Welcome2027ManualEntry() {
         toast.error(res.data?.message || "Failed to create booking");
       }
     } catch (err) {
-      toast.error(err.response?.data?.message || "Server error creating booking");
+      if (err.code === "ECONNABORTED") {
+        toast.error("Request timed out — please check Registration Records before retrying.");
+      } else {
+        toast.error(err.response?.data?.message || err.message || "Server error creating booking");
+      }
     } finally {
       setSubmitting(false);
     }

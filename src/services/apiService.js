@@ -14,7 +14,7 @@ export const API_ORIGIN = API_BASE_URL.replace(/\/api\/?$/, "");
 // Create axios instance
 const api = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 30000,
+  timeout: 60000,
 });
 
 // Request interceptor to add auth token
