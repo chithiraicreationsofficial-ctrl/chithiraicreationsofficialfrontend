@@ -84,11 +84,12 @@ const InquiryList = () => {
 
   const admin = getAdminInfo();
 
-  // Helper to calculate date presets
+  // Helper to calculate date presets in local timezone (avoids UTC off-by-one between 00:00-05:30 IST)
   const applyDatePreset = (preset) => {
     setDatePreset(preset);
     const today = new Date();
-    const formatDate = (d) => d.toISOString().split("T")[0];
+    const formatDate = (d) =>
+      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
     if (preset === "all") {
       setStartDate("");
