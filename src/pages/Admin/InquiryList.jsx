@@ -117,17 +117,23 @@ const InquiryList = () => {
     }
   };
 
-  // Fetch inquiries from API
+  // Fetch inquiries from API (with automatic 1-time retry for Neon/Vercel cold starts)
   const fetchInquiries = useCallback(async () => {
     setLoading(true);
-    try {
-      const params = {};
-      if (search.trim()) params.search = search.trim();
-      if (statusFilter !== "ALL") params.status = statusFilter;
-      if (startDate) params.startDate = startDate;
-      if (endDate) params.endDate = endDate;
+    const params = {};
+    if (search.trim()) params.search = search.trim();
+    if (statusFilter !== "ALL") params.status = statusFilter;
+    if (startDate) params.startDate = startDate;
+    if (endDate) params.endDate = endDate;
 
-      const res = await inquiryAPI.getAll(params);
+    try {
+      let res;
+      try {
+        res = await inquiryAPI.getAll(params);
+      } catch (firstErr) {
+        await new Promise((r) => setTimeout(r, 450));
+        res = await inquiryAPI.getAll(params);
+      }
       if (res.data && res.data.success) {
         setInquiries(res.data.data || []);
       } else {
@@ -135,7 +141,7 @@ const InquiryList = () => {
       }
     } catch (err) {
       console.error("Error fetching inquiries:", err);
-      toast.error("Network error fetching inquiries");
+      toast.error(err.response?.data?.message || "Network error fetching inquiries");
     } finally {
       setLoading(false);
     }
@@ -237,7 +243,7 @@ const InquiryList = () => {
         toast.error(res.data?.message || "Could not add inquiry");
       }
     } catch (err) {
-      toast.error("Server error creating inquiry");
+      toast.error(err.response?.data?.message || err.message || "Server error creating inquiry");
     } finally {
       setIsSubmitting(false);
     }
