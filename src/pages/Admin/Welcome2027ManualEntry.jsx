@@ -18,6 +18,7 @@ import {
   FiX,
 } from "react-icons/fi";
 import { welcome2027API } from "../../services/apiService";
+import { downloadWelcome2027TicketPdf } from "../../utils/welcome2027TicketPdf";
 import "./Welcome2027.css";
 
 const round2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
@@ -54,6 +55,7 @@ export default function Welcome2027ManualEntry() {
   const [submitting, setSubmitting] = useState(false);
   const [createdBooking, setCreatedBooking] = useState(null);
   const [resendingEmail, setResendingEmail] = useState(false);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
   const [upiFile, setUpiFile] = useState(null);
   const [upiPreviewUrl, setUpiPreviewUrl] = useState("");
 
@@ -937,6 +939,24 @@ export default function Welcome2027ManualEntry() {
                 </div>
 
                 <div style={{ display: "flex", gap: "8px", justifyContent: "center", flexWrap: "wrap" }}>
+                  <button
+                    type="button"
+                    className="w27-btn w27-btn-gold w27-btn-sm"
+                    disabled={downloadingPdf}
+                    onClick={async () => {
+                      setDownloadingPdf(true);
+                      try {
+                        await downloadWelcome2027TicketPdf(createdBooking);
+                        toast.success(`Downloaded ${createdBooking.booking_id} Ticket PDF`);
+                      } catch (err) {
+                        toast.error(err?.message || "PDF download failed");
+                      } finally {
+                        setDownloadingPdf(false);
+                      }
+                    }}
+                  >
+                    <FiDownload /> {downloadingPdf ? "Generating..." : "Download Ticket PDF"}
+                  </button>
                   <button
                     type="button"
                     className="w27-btn w27-btn-secondary w27-btn-sm"

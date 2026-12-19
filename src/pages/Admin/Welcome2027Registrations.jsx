@@ -6,6 +6,7 @@ import {
   FiCopy,
   FiDownload,
   FiEye,
+  FiFileText,
   FiFilter,
   FiMail,
   FiPlus,
@@ -15,6 +16,7 @@ import {
 } from "react-icons/fi";
 import { API_ORIGIN, welcome2027API } from "../../services/apiService";
 import { copyTextToClipboard, downloadExcelFile } from "../../utils/exportExcel";
+import { downloadWelcome2027TicketPdf } from "../../utils/welcome2027TicketPdf";
 import "./Welcome2027.css";
 
 const formatINR = (val) =>
@@ -48,6 +50,7 @@ export default function Welcome2027Registrations() {
   const [selectedBooking, setSelectedBooking] = useState(null);
   const [emailOverride, setEmailOverride] = useState("");
   const [sendingId, setSendingId] = useState(null);
+  const [pdfDownloadingId, setPdfDownloadingId] = useState(null);
   const [copiedId, setCopiedId] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [checkInTarget, setCheckInTarget] = useState(null);
@@ -183,6 +186,19 @@ export default function Welcome2027Registrations() {
     link.href = booking.qr_code;
     link.download = `${booking.booking_id}-qr.png`;
     link.click();
+  };
+
+  const handleDownloadTicketPdf = async (booking) => {
+    if (!booking?.booking_id) return;
+    setPdfDownloadingId(booking.booking_id);
+    try {
+      await downloadWelcome2027TicketPdf(booking);
+      toast.success(`Downloaded ${booking.booking_id} VIP Pass PDF`);
+    } catch (err) {
+      toast.error(err?.message || "Failed to generate ticket PDF");
+    } finally {
+      setPdfDownloadingId(null);
+    }
   };
 
   const getExportTableData = () => {
@@ -686,6 +702,16 @@ export default function Welcome2027Registrations() {
 
                         <button
                           type="button"
+                          className="w27-btn w27-btn-gold w27-btn-sm"
+                          disabled={pdfDownloadingId === row.booking_id}
+                          onClick={() => handleDownloadTicketPdf(row)}
+                          title="Download Booking Ticket PDF with Rules"
+                        >
+                          <FiFileText /> {pdfDownloadingId === row.booking_id ? "..." : "PDF"}
+                        </button>
+
+                        <button
+                          type="button"
                           className="w27-btn w27-btn-primary w27-btn-sm"
                           disabled={sendingId === row.booking_id || !row.email}
                           onClick={() => handleSendQrEmail(row)}
@@ -897,7 +923,15 @@ export default function Welcome2027Registrations() {
               </div>
             </div>
 
-            <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px", marginTop: "10px" }}>
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px", marginTop: "10px", flexWrap: "wrap" }}>
+              <button
+                type="button"
+                className="w27-btn w27-btn-gold"
+                disabled={pdfDownloadingId === selectedBooking.booking_id}
+                onClick={() => handleDownloadTicketPdf(selectedBooking)}
+              >
+                <FiFileText /> {pdfDownloadingId === selectedBooking.booking_id ? "Generating PDF..." : "Download Ticket PDF"}
+              </button>
               <button
                 type="button"
                 className="w27-btn w27-btn-secondary"

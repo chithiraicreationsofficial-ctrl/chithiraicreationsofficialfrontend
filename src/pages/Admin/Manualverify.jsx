@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { adminAPI, welcome2027API } from "../../services/apiService";
+import { downloadWelcome2027TicketPdf } from "../../utils/welcome2027TicketPdf";
 import bullPointingImg from "../../assets/bull_3_pointing.png";
 import "./Manualverify.css";
 
@@ -18,6 +19,7 @@ export default function Manualverify() {
   const [enterKids, setEnterKids] = useState(0);
   const [waveNote, setWaveNote] = useState("");
   const [submittingWave, setSubmittingWave] = useState(false);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
 
   const loadPass = useCallback(async () => {
     const params = new URLSearchParams(window.location.search);
@@ -327,6 +329,41 @@ export default function Manualverify() {
                 <strong>Party Hall, Madurai</strong>
               </div>
             </div>
+
+            {!isLegacyTicket && (
+              <div style={{ marginTop: "16px", display: "flex", flexWrap: "wrap", gap: "10px", alignItems: "center", justifyContent: "space-between", paddingTop: "14px", borderTop: "1px dashed #e2e8f0" }}>
+                <div style={{ fontSize: "0.78rem", color: "#9f1239", fontWeight: 600 }}>
+                  ⚠️ 100% Non-Alcoholic Event • Strictly No Refund Policy Applies
+                </div>
+                <button
+                  type="button"
+                  disabled={downloadingPdf}
+                  onClick={async () => {
+                    setDownloadingPdf(true);
+                    try {
+                      await downloadWelcome2027TicketPdf(passData);
+                      toast.success("VIP Ticket PDF downloaded!");
+                    } catch (err) {
+                      toast.error(err?.message || "Failed to download Ticket PDF");
+                    } finally {
+                      setDownloadingPdf(false);
+                    }
+                  }}
+                  style={{
+                    background: "linear-gradient(135deg, #2b060b 0%, #881337 100%)",
+                    color: "#fde68a",
+                    border: "1.5px solid #f7d05b",
+                    borderRadius: "10px",
+                    padding: "9px 16px",
+                    fontSize: "0.84rem",
+                    fontWeight: 800,
+                    cursor: "pointer",
+                  }}
+                >
+                  {downloadingPdf ? "Generating PDF..." : "📄 Download Official Ticket PDF"}
+                </button>
+              </div>
+            )}
           </div>
         </div>
 
