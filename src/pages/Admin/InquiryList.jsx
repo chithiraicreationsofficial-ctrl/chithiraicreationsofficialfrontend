@@ -168,12 +168,16 @@ const InquiryList = () => {
   }, [startDate, endDate]);
 
   useEffect(() => {
+    const delay = search.trim() ? 280 : 0;
     const timer = setTimeout(() => {
       fetchInquiries();
-      fetchStats();
-    }, 250);
+    }, delay);
     return () => clearTimeout(timer);
-  }, [fetchInquiries, fetchStats]);
+  }, [fetchInquiries, search]);
+
+  useEffect(() => {
+    fetchStats();
+  }, [fetchStats]);
 
   useEffect(() => {
     setCurrentPage(1);

@@ -82,7 +82,11 @@ export default function Welcome2027Registrations() {
 
   useEffect(() => {
     setCurrentPage(1);
-    loadRegistrations(filters);
+    const delay = filters.search.trim() ? 280 : 0;
+    const timer = setTimeout(() => {
+      loadRegistrations(filters);
+    }, delay);
+    return () => clearTimeout(timer);
   }, [filters, loadRegistrations]);
 
   const totalItems = registrations.length;

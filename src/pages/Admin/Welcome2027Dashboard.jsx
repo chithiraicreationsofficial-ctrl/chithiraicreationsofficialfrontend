@@ -41,7 +41,7 @@ export default function Welcome2027Dashboard() {
   const fetchAnalytics = useCallback(async () => {
     try {
       setLoading(true);
-      const res = await welcome2027API.getRegistrations();
+      const res = await welcome2027API.getRegistrations({ summaryOnly: "1" });
       if (res.data?.success) {
         setRegistrations(res.data.data.registrations || []);
         if (res.data.data.stats) {
