@@ -212,11 +212,14 @@ export default function Welcome2027Registrations() {
       "Email",
       "Phone",
       "Guest Category",
-      "Adults (11+)",
-      "Kids (4-10 Free)",
+      "Adults (12+)",
+      "Kids (4-11 @ Rate)",
+      "Kids (Below 4 Free)",
+      "Total Kids",
       "Total Guests",
       "Pricing Tier",
-      "Rate / Ticket",
+      "Adult Rate",
+      "Kids 4-11 Rate",
       "Base Amount",
       "Discount %",
       "Discount Amount",
@@ -239,10 +242,13 @@ export default function Welcome2027Registrations() {
       r.phone,
       r.guest_type,
       r.adult_count,
+      r.paid_kids_count ?? 0,
+      r.free_kids_count ?? r.kids_count,
       r.kids_count,
       r.total_headcount,
       r.pricing_tier,
       r.unit_price,
+      r.kids_unit_price ?? 799,
       r.base_amount,
       r.discount_percent,
       r.discount_amount,
@@ -382,7 +388,7 @@ export default function Welcome2027Registrations() {
           <small>Total Guests</small>
           <strong>{stats.totalHeadcount || 0}</strong>
           <div className="w27-kpi-sub">
-            {stats.totalAdults || 0} Adults (11+) • {stats.totalKids || 0} Kids Free
+            {stats.totalAdults || 0} Adults • {stats.totalPaidKids || 0} Kids (4–11) • {stats.totalFreeKids || 0} Below 4
           </div>
         </div>
         <div className="w27-kpi-card">
@@ -457,9 +463,9 @@ export default function Welcome2027Registrations() {
             >
               <option value="all">All Guests</option>
               <option value="Adult">Adult Only</option>
-              <option value="Kids">Kids Only (Free)</option>
+              <option value="Kids">Kids Only</option>
               <option value="Adult & Kids">Adult &amp; Kids</option>
-              <option value="has_kids">Includes Kids (4-10)</option>
+              <option value="has_kids">Includes Kids</option>
             </select>
           </div>
 
@@ -474,7 +480,8 @@ export default function Welcome2027Registrations() {
               <option value="standard">1–9 Adults (₹1,999)</option>
               <option value="group10">Group 10+ (₹1,800)</option>
               <option value="group20">Group 20+ (₹1,700)</option>
-              <option value="kids_free">Kids Free (₹0)</option>
+              <option value="kids_799">Kids 4–11 (₹799)</option>
+              <option value="kids_free">Kids Below 4 (Free)</option>
               <option value="custom">Custom Rate</option>
             </select>
           </div>
@@ -595,11 +602,18 @@ export default function Welcome2027Registrations() {
                         {row.guest_type}
                       </span>
                       <div style={{ fontSize: "0.79rem", marginTop: "3px", whiteSpace: "nowrap" }}>
-                        🧑 Adults (11+): <strong>{row.adult_count}</strong>
+                        🧑 Adults (12+): <strong>{row.adult_count}</strong>
                       </div>
-                      <div style={{ fontSize: "0.79rem", color: "#15803d", whiteSpace: "nowrap" }}>
-                        🧒 Kids (4–10 Free): <strong>{row.kids_count}</strong>
-                      </div>
+                      {(row.paid_kids_count || 0) > 0 && (
+                        <div style={{ fontSize: "0.79rem", color: "#b45309", whiteSpace: "nowrap" }}>
+                          🧒 Kids (4–11 @ {formatINR(row.kids_unit_price ?? 799)}): <strong>{row.paid_kids_count}</strong>
+                        </div>
+                      )}
+                      {((row.free_kids_count ?? (row.paid_kids_count ? 0 : row.kids_count)) > 0 || row.kids_count === 0) && (
+                        <div style={{ fontSize: "0.79rem", color: "#15803d", whiteSpace: "nowrap" }}>
+                          👶 Below 4 Free: <strong>{row.free_kids_count ?? (row.paid_kids_count ? 0 : row.kids_count)}</strong>
+                        </div>
+                      )}
                       <div style={{ fontSize: "0.74rem", color: "#64748b", marginTop: "2px", whiteSpace: "nowrap" }}>
                         Total Headcount: <strong>{row.total_headcount}</strong>
                       </div>
@@ -864,7 +878,11 @@ export default function Welcome2027Registrations() {
               }}
             >
               <div><strong>Guest:</strong> {selectedBooking.name} ({selectedBooking.phone})</div>
-              <div><strong>Category:</strong> {selectedBooking.guest_type} — {selectedBooking.adult_count} Adults (11+), {selectedBooking.kids_count} Kids Free (4–10)</div>
+              <div>
+                <strong>Category:</strong> {selectedBooking.guest_type} — {selectedBooking.adult_count} Adults (12+),{" "}
+                {selectedBooking.paid_kids_count || 0} Kids 4–11 ({formatINR(selectedBooking.kids_unit_price ?? 799)}),{" "}
+                {selectedBooking.free_kids_count ?? (selectedBooking.paid_kids_count ? 0 : selectedBooking.kids_count)} Below 4 Free
+              </div>
               <div><strong>Pricing Tier:</strong> {selectedBooking.pricing_tier}</div>
               <div><strong>Base Amount:</strong> {formatINR(selectedBooking.base_amount)}</div>
               <div><strong>Discount:</strong> {Number(selectedBooking.discount_percent)}% ({formatINR(selectedBooking.discount_amount)})</div>

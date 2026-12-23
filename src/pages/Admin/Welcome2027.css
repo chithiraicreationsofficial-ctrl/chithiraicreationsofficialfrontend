@@ -109,7 +109,7 @@
 /* Pricing Rule Banner */
 .w27-pricing-strip {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 12px;
   margin-bottom: 22px;
 }
@@ -756,6 +756,9 @@
 }
 
 @media (max-width: 1180px) {
+  .w27-pricing-strip {
+    grid-template-columns: repeat(3, 1fr);
+  }
   .w27-filters-grid {
     grid-template-columns: repeat(3, 1fr);
   }

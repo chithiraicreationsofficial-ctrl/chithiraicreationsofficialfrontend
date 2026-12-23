@@ -286,7 +286,7 @@ export default function Manualverify() {
                 <small>Total Booked</small>
                 <strong>{passData.total_headcount}</strong>
                 <span>
-                  {passData.adult_count} Adult • {passData.kids_count} Kids Free
+                  {passData.adult_count} Adult • {passData.kids_count} Kids
                 </span>
               </div>
               <div className="mv-count-box entered">
@@ -418,7 +418,7 @@ export default function Manualverify() {
 
               <div className="mv-stepper-card">
                 <label>
-                  <span>Kids (4–10) Entering Now</span>
+                  <span>Kids Entering Now</span>
                   <span>Max: {passData.kids_remaining}</span>
                 </label>
                 <div className="mv-step-row">

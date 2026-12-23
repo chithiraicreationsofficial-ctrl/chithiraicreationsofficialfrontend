@@ -21,9 +21,36 @@ import { welcome2027API } from "../../services/apiService";
 import { downloadWelcome2027TicketPdf } from "../../utils/welcome2027TicketPdf";
 import "./Welcome2027.css";
 
+const DEFAULT_KIDS_4_11_PRICE = 799;
+
 const round2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
 const formatINR = (val) =>
   `₹${Number(val || 0).toLocaleString("en-IN", { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
+
+const getDefaultAdultTier = (adults) => {
+  if (adults >= 20) return { rate: 1700, key: "group20", label: "Group 20+ (₹1,700 / ticket)" };
+  if (adults >= 10) return { rate: 1800, key: "group10", label: "Group 10+ (₹1,800 / ticket)" };
+  if (adults > 0) return { rate: 1999, key: "standard", label: "Individual (₹1,999 / ticket)" };
+  return { rate: 0, key: "none", label: "" };
+};
+
+const syncDiscountState = (prev, newBase) => {
+  if (newBase <= 0) {
+    return { discountPercent: "0", discountAmount: "0" };
+  }
+  if (prev.discountMode === "amount") {
+    const d = Math.min(newBase, Math.max(0, Number(prev.discountAmount) || 0));
+    return {
+      discountAmount: String(d),
+      discountPercent: String(round2((d / newBase) * 100)),
+    };
+  }
+  const p = Math.min(100, Math.max(0, Number(prev.discountPercent) || 0));
+  return {
+    discountPercent: prev.discountPercent,
+    discountAmount: String(round2((newBase * p) / 100)),
+  };
+};
 
 export default function Welcome2027ManualEntry() {
   const navigate = useNavigate();
@@ -39,9 +66,12 @@ export default function Welcome2027ManualEntry() {
     phone: "",
     guestType: "Adult",
     adultCount: 1,
-    kidsCount: 0,
+    paidKidsCount: 0,
+    freeKidsCount: 0,
     useCustomRate: false,
     customUnitPrice: "",
+    useCustomKidsRate: false,
+    customKidsUnitPrice: "",
     discountMode: "percent",
     discountPercent: "0",
     discountAmount: "0",
@@ -82,36 +112,49 @@ export default function Welcome2027ManualEntry() {
   };
 
   // Authoritative Welcome 2027 Pricing Rules:
-  // Kids (Age 4-10) = Free (₹0)
-  // Adults (Age 11+) = 1-9: ₹1,999 | 10-19: ₹1,800 | 20+: ₹1,700
+  // Kids (Below Age 4) = Free (₹0)
+  // Kids (Age 4-11) = ₹799 (or customizable price)
+  // Adults (Age 12+) = 1-9: ₹1,999 | 10-19: ₹1,800 | 20+: ₹1,700 (or customizable price)
   const tierInfo = useMemo(() => {
     const adults = Math.max(0, parseInt(form.adultCount, 10) || 0);
-    const kids = Math.max(0, parseInt(form.kidsCount, 10) || 0);
+    const paidKids = Math.max(0, parseInt(form.paidKidsCount, 10) || 0);
+    const freeKids = Math.max(0, parseInt(form.freeKidsCount, 10) || 0);
+    const kids = paidKids + freeKids;
 
-    let defaultRate = 0;
-    let tierKey = "kids";
-    let tierLabel = "Kids Only (Age 4–10 Free)";
+    const adultTier = getDefaultAdultTier(adults);
+    const defaultRate = adultTier.rate;
+    const defaultKidsRate = paidKids > 0 ? DEFAULT_KIDS_4_11_PRICE : 0;
 
-    if (adults >= 20) {
-      defaultRate = 1700;
-      tierKey = "group20";
-      tierLabel = "Group 20+ (₹1,700 / ticket)";
-    } else if (adults >= 10) {
-      defaultRate = 1800;
-      tierKey = "group10";
-      tierLabel = "Group 10+ (₹1,800 / ticket)";
+    const usingCustomAdult =
+      form.useCustomRate && form.customUnitPrice !== "" && adults > 0;
+    const effectiveRate = usingCustomAdult
+      ? Math.max(0, round2(Number(form.customUnitPrice) || 0))
+      : defaultRate;
+
+    const usingCustomKids =
+      form.useCustomKidsRate && form.customKidsUnitPrice !== "" && paidKids > 0;
+    const effectiveKidsRate = usingCustomKids
+      ? Math.max(0, round2(Number(form.customKidsUnitPrice) || 0))
+      : DEFAULT_KIDS_4_11_PRICE;
+
+    const adultSubtotal = round2(adults * effectiveRate);
+    const kidsSubtotal = round2(paidKids * (paidKids > 0 ? effectiveKidsRate : 0));
+    const baseAmount = round2(adultSubtotal + kidsSubtotal);
+
+    let tierLabel = "Kids Only (Below 4 Free)";
+    if (usingCustomAdult || usingCustomKids) {
+      if (adults > 0 && paidKids > 0) {
+        tierLabel = `Custom Rate (A: ${formatINR(effectiveRate)}, K: ${formatINR(effectiveKidsRate)})`;
+      } else if (paidKids > 0) {
+        tierLabel = `Custom Kids 4–11 (${formatINR(effectiveKidsRate)} / ticket)`;
+      } else {
+        tierLabel = `Custom Adult (${formatINR(effectiveRate)} / ticket)`;
+      }
     } else if (adults > 0) {
-      defaultRate = 1999;
-      tierKey = "standard";
-      tierLabel = "Individual (₹1,999 / ticket)";
+      tierLabel = paidKids > 0 ? `${adultTier.label} + Kids 4–11 (₹799)` : adultTier.label;
+    } else if (paidKids > 0) {
+      tierLabel = "Kids 4–11 (₹799 / ticket)";
     }
-
-    const effectiveRate =
-      form.useCustomRate && form.customUnitPrice !== "" && adults > 0
-        ? Math.max(0, Number(form.customUnitPrice) || 0)
-        : defaultRate;
-
-    const baseAmount = round2(adults * effectiveRate);
 
     let discPct = Math.max(0, Number(form.discountPercent) || 0);
     let discAmt = Math.max(0, Number(form.discountAmount) || 0);
@@ -134,12 +177,18 @@ export default function Welcome2027ManualEntry() {
 
     return {
       adults,
+      paidKids,
+      freeKids,
       kids,
       totalHeadcount: adults + kids,
       defaultRate,
+      defaultKidsRate: DEFAULT_KIDS_4_11_PRICE,
       effectiveRate,
-      tierKey,
+      effectiveKidsRate,
+      adultTierKey: adultTier.key,
       tierLabel,
+      adultSubtotal,
+      kidsSubtotal,
       baseAmount,
       discPct,
       discAmt,
@@ -150,65 +199,81 @@ export default function Welcome2027ManualEntry() {
     };
   }, [form]);
 
+  const computeBaseFromState = (nextAdults, nextPaidKids, stateLike) => {
+    const adultRate =
+      stateLike.useCustomRate && stateLike.customUnitPrice !== "" && nextAdults > 0
+        ? Math.max(0, round2(Number(stateLike.customUnitPrice) || 0))
+        : getDefaultAdultTier(nextAdults).rate;
+    const kidsRate =
+      stateLike.useCustomKidsRate && stateLike.customKidsUnitPrice !== "" && nextPaidKids > 0
+        ? Math.max(0, round2(Number(stateLike.customKidsUnitPrice) || 0))
+        : nextPaidKids > 0
+        ? DEFAULT_KIDS_4_11_PRICE
+        : 0;
+    return round2(nextAdults * adultRate + nextPaidKids * kidsRate);
+  };
+
   const handleGuestCategoryPick = (type) => {
     setForm((prev) => {
+      let nextAdults = prev.adultCount;
+      let nextPaidKids = prev.paidKidsCount;
+      let nextFreeKids = prev.freeKidsCount;
+
       if (type === "Adult") {
-        return {
-          ...prev,
-          guestType: "Adult",
-          adultCount: Math.max(1, prev.adultCount || 1),
-          kidsCount: 0,
-        };
+        nextAdults = Math.max(1, prev.adultCount || 1);
+        nextPaidKids = 0;
+        nextFreeKids = 0;
+      } else if (type === "Kids") {
+        nextAdults = 0;
+        if (prev.paidKidsCount + prev.freeKidsCount <= 0) {
+          nextPaidKids = 1;
+        }
+      } else {
+        nextAdults = Math.max(1, prev.adultCount || 1);
+        if (prev.paidKidsCount + prev.freeKidsCount <= 0) {
+          nextPaidKids = 1;
+        }
       }
-      if (type === "Kids") {
-        return {
-          ...prev,
-          guestType: "Kids",
-          adultCount: 0,
-          kidsCount: Math.max(1, prev.kidsCount || 1),
-        };
-      }
+
+      const newBase = computeBaseFromState(nextAdults, nextPaidKids, prev);
       return {
         ...prev,
-        guestType: "Adult & Kids",
-        adultCount: Math.max(1, prev.adultCount || 1),
-        kidsCount: Math.max(1, prev.kidsCount || 1),
+        guestType: type,
+        adultCount: nextAdults,
+        paidKidsCount: nextPaidKids,
+        freeKidsCount: nextFreeKids,
+        ...syncDiscountState(prev, newBase),
       };
     });
   };
 
-  const updateCounts = (nextAdults, nextKids) => {
+  const updateCounts = (nextAdults, nextPaidKids, nextFreeKids) => {
     const a = Math.max(0, Math.min(500, parseInt(nextAdults, 10) || 0));
-    const k = Math.max(0, Math.min(500, parseInt(nextKids, 10) || 0));
-    const derivedType = a > 0 && k > 0 ? "Adult & Kids" : k > 0 ? "Kids" : "Adult";
+    const pk = Math.max(0, Math.min(500, parseInt(nextPaidKids, 10) || 0));
+    const fk = Math.max(0, Math.min(500, parseInt(nextFreeKids, 10) || 0));
+    const totalK = pk + fk;
+    const derivedType = a > 0 && totalK > 0 ? "Adult & Kids" : totalK > 0 ? "Kids" : "Adult";
 
     setForm((prev) => {
-      const nextRate = a >= 20 ? 1700 : a >= 10 ? 1800 : a > 0 ? 1999 : 0;
-      const effRate =
-        prev.useCustomRate && prev.customUnitPrice !== "" ? Number(prev.customUnitPrice) || 0 : nextRate;
-      const newBase = round2(a * effRate);
-      let nextDiscPct = prev.discountPercent;
-      let nextDiscAmt = prev.discountAmount;
-
-      if (newBase <= 0) {
-        nextDiscPct = "0";
-        nextDiscAmt = "0";
-      } else if (prev.discountMode === "percent") {
-        const p = Math.min(100, Math.max(0, Number(prev.discountPercent) || 0));
-        nextDiscAmt = String(round2((newBase * p) / 100));
-      } else {
-        const d = Math.min(newBase, Math.max(0, Number(prev.discountAmount) || 0));
-        nextDiscAmt = String(d);
-        nextDiscPct = String(round2((d / newBase) * 100));
-      }
-
+      const newBase = computeBaseFromState(a, pk, prev);
       return {
         ...prev,
         adultCount: a,
-        kidsCount: k,
+        paidKidsCount: pk,
+        freeKidsCount: fk,
         guestType: derivedType,
-        discountPercent: nextDiscPct,
-        discountAmount: nextDiscAmt,
+        ...syncDiscountState(prev, newBase),
+      };
+    });
+  };
+
+  const updateCustomPricing = (patch) => {
+    setForm((prev) => {
+      const next = { ...prev, ...patch };
+      const newBase = computeBaseFromState(next.adultCount, next.paidKidsCount, next);
+      return {
+        ...next,
+        ...syncDiscountState(next, newBase),
       };
     });
   };
@@ -276,8 +341,11 @@ export default function Welcome2027ManualEntry() {
         phone: cleanPhone,
         guestType: form.guestType,
         adultCount: tierInfo.adults,
+        paidKidsCount: tierInfo.paidKids,
+        freeKidsCount: tierInfo.freeKids,
         kidsCount: tierInfo.kids,
         customUnitPrice: form.useCustomRate ? Number(form.customUnitPrice || 0) : null,
+        customKidsUnitPrice: form.useCustomKidsRate ? Number(form.customKidsUnitPrice || 0) : null,
         discountMode: form.discountMode,
         discountPercent: tierInfo.discPct,
         discountAmount: tierInfo.discAmt,
@@ -386,19 +454,23 @@ export default function Welcome2027ManualEntry() {
 
       {/* Live Pricing Tier Strip */}
       <div className="w27-pricing-strip">
-        <div className={`w27-tier-chip free`}>
-          <small>Kids Pass (Age 4 – 10)</small>
+        <div className={`w27-tier-chip free ${tierInfo.freeKids > 0 ? "active" : ""}`}>
+          <small>Kids Pass (Below Age 4)</small>
           <strong>FREE (₹0 / Kid)</strong>
         </div>
-        <div className={`w27-tier-chip ${tierInfo.tierKey === "standard" ? "active" : ""}`}>
-          <small>Age 11+ (1 – 9 Tickets)</small>
+        <div className={`w27-tier-chip ${tierInfo.paidKids > 0 ? "active" : ""}`}>
+          <small>Kids Pass (Age 4 – 11)</small>
+          <strong>₹799 / Kid</strong>
+        </div>
+        <div className={`w27-tier-chip ${tierInfo.adultTierKey === "standard" ? "active" : ""}`}>
+          <small>Age 12+ (1 – 9 Tickets)</small>
           <strong>₹1,999 / Ticket</strong>
         </div>
-        <div className={`w27-tier-chip ${tierInfo.tierKey === "group10" ? "active" : ""}`}>
+        <div className={`w27-tier-chip ${tierInfo.adultTierKey === "group10" ? "active" : ""}`}>
           <small>Group of 10 – 19 People</small>
           <strong>₹1,800 / Ticket</strong>
         </div>
-        <div className={`w27-tier-chip ${tierInfo.tierKey === "group20" ? "active" : ""}`}>
+        <div className={`w27-tier-chip ${tierInfo.adultTierKey === "group20" ? "active" : ""}`}>
           <small>Group of 20+ People</small>
           <strong>₹1,700 / Ticket</strong>
         </div>
@@ -483,10 +555,10 @@ export default function Welcome2027ManualEntry() {
             <FiUsers /> 2. Tickets &amp; Age Breakdown
           </h3>
 
-          <div className="w27-form-row">
+          <div className="w27-form-row three">
             <div className="w27-stepper-box">
               <div className="w27-stepper-top">
-                <strong>Adults / Age 11+</strong>
+                <strong>Adults (Age 12+)</strong>
                 <span className="w27-badge w27-badge-crimson">
                   {formatINR(tierInfo.effectiveRate)} / head
                 </span>
@@ -495,7 +567,7 @@ export default function Welcome2027ManualEntry() {
                 <button
                   type="button"
                   className="w27-step-btn"
-                  onClick={() => updateCounts(tierInfo.adults - 1, tierInfo.kids)}
+                  onClick={() => updateCounts(tierInfo.adults - 1, tierInfo.paidKids, tierInfo.freeKids)}
                   disabled={tierInfo.adults <= 0}
                 >
                   −
@@ -506,12 +578,12 @@ export default function Welcome2027ManualEntry() {
                   max="500"
                   className="w27-input w27-step-input"
                   value={form.adultCount}
-                  onChange={(e) => updateCounts(e.target.value, tierInfo.kids)}
+                  onChange={(e) => updateCounts(e.target.value, tierInfo.paidKids, tierInfo.freeKids)}
                 />
                 <button
                   type="button"
                   className="w27-step-btn"
-                  onClick={() => updateCounts(tierInfo.adults + 1, tierInfo.kids)}
+                  onClick={() => updateCounts(tierInfo.adults + 1, tierInfo.paidKids, tierInfo.freeKids)}
                 >
                   +
                 </button>
@@ -522,7 +594,7 @@ export default function Welcome2027ManualEntry() {
                     key={num}
                     type="button"
                     className="w27-quick-chip"
-                    onClick={() => updateCounts(num, tierInfo.kids)}
+                    onClick={() => updateCounts(num, tierInfo.paidKids, tierInfo.freeKids)}
                   >
                     {num === 10 ? "10 Group (₹1,800)" : num === 20 ? "20 Group (₹1,700)" : `${num}`}
                   </button>
@@ -532,15 +604,17 @@ export default function Welcome2027ManualEntry() {
 
             <div className="w27-stepper-box">
               <div className="w27-stepper-top">
-                <strong>Kids (Age 4 – 10)</strong>
-                <span className="w27-badge w27-badge-free">FREE (₹0)</span>
+                <strong>Kids (Age 4 – 11)</strong>
+                <span className="w27-badge w27-badge-gold">
+                  {formatINR(tierInfo.effectiveKidsRate)} / kid
+                </span>
               </div>
               <div className="w27-stepper-controls">
                 <button
                   type="button"
                   className="w27-step-btn"
-                  onClick={() => updateCounts(tierInfo.adults, tierInfo.kids - 1)}
-                  disabled={tierInfo.kids <= 0}
+                  onClick={() => updateCounts(tierInfo.adults, tierInfo.paidKids - 1, tierInfo.freeKids)}
+                  disabled={tierInfo.paidKids <= 0}
                 >
                   −
                 </button>
@@ -549,13 +623,13 @@ export default function Welcome2027ManualEntry() {
                   min="0"
                   max="500"
                   className="w27-input w27-step-input"
-                  value={form.kidsCount}
-                  onChange={(e) => updateCounts(tierInfo.adults, e.target.value)}
+                  value={form.paidKidsCount}
+                  onChange={(e) => updateCounts(tierInfo.adults, e.target.value, tierInfo.freeKids)}
                 />
                 <button
                   type="button"
                   className="w27-step-btn"
-                  onClick={() => updateCounts(tierInfo.adults, tierInfo.kids + 1)}
+                  onClick={() => updateCounts(tierInfo.adults, tierInfo.paidKids + 1, tierInfo.freeKids)}
                 >
                   +
                 </button>
@@ -566,9 +640,53 @@ export default function Welcome2027ManualEntry() {
                     key={num}
                     type="button"
                     className="w27-quick-chip"
-                    onClick={() => updateCounts(tierInfo.adults, num)}
+                    onClick={() => updateCounts(tierInfo.adults, num, tierInfo.freeKids)}
                   >
                     {num} {num === 1 ? "Kid" : "Kids"}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="w27-stepper-box">
+              <div className="w27-stepper-top">
+                <strong>Kids (Below Age 4)</strong>
+                <span className="w27-badge w27-badge-free">FREE (₹0)</span>
+              </div>
+              <div className="w27-stepper-controls">
+                <button
+                  type="button"
+                  className="w27-step-btn"
+                  onClick={() => updateCounts(tierInfo.adults, tierInfo.paidKids, tierInfo.freeKids - 1)}
+                  disabled={tierInfo.freeKids <= 0}
+                >
+                  −
+                </button>
+                <input
+                  type="number"
+                  min="0"
+                  max="500"
+                  className="w27-input w27-step-input"
+                  value={form.freeKidsCount}
+                  onChange={(e) => updateCounts(tierInfo.adults, tierInfo.paidKids, e.target.value)}
+                />
+                <button
+                  type="button"
+                  className="w27-step-btn"
+                  onClick={() => updateCounts(tierInfo.adults, tierInfo.paidKids, tierInfo.freeKids + 1)}
+                >
+                  +
+                </button>
+              </div>
+              <div className="w27-quick-chips">
+                {[0, 1, 2, 3].map((num) => (
+                  <button
+                    key={num}
+                    type="button"
+                    className="w27-quick-chip"
+                    onClick={() => updateCounts(tierInfo.adults, tierInfo.paidKids, num)}
+                  >
+                    {num} Free
                   </button>
                 ))}
               </div>
@@ -652,7 +770,7 @@ export default function Welcome2027ManualEntry() {
             </div>
           </div>
 
-          <div className="w27-form-row three">
+          <div className="w27-form-row">
             <div className="w27-field">
               <label>Payment Method</label>
               <select
@@ -679,28 +797,56 @@ export default function Welcome2027ManualEntry() {
                 <option value="PENDING">⏳ PENDING</option>
               </select>
             </div>
+          </div>
 
+          <div className="w27-form-row">
             <div className="w27-field">
               <label>
-                <span>Custom Ticket Rate (Optional)</span>
+                <span>Custom Adult Price (₹)</span>
                 <input
                   type="checkbox"
                   checked={form.useCustomRate}
                   onChange={(e) =>
-                    setForm({
-                      ...form,
+                    updateCustomPricing({
                       useCustomRate: e.target.checked,
-                      customUnitPrice: e.target.checked ? String(tierInfo.defaultRate) : "",
+                      customUnitPrice: e.target.checked ? String(tierInfo.defaultRate || 1999) : "",
                     })
                   }
                 />
               </label>
               <input
                 type="number"
+                min="0"
                 className="w27-input"
+                placeholder="Enter custom adult ticket price"
                 disabled={!form.useCustomRate}
                 value={form.useCustomRate ? form.customUnitPrice : tierInfo.defaultRate}
-                onChange={(e) => setForm({ ...form, customUnitPrice: e.target.value })}
+                onChange={(e) => updateCustomPricing({ customUnitPrice: e.target.value })}
+              />
+            </div>
+
+            <div className="w27-field">
+              <label>
+                <span>Custom Kids 4–11 Price (₹)</span>
+                <input
+                  type="checkbox"
+                  checked={form.useCustomKidsRate}
+                  onChange={(e) =>
+                    updateCustomPricing({
+                      useCustomKidsRate: e.target.checked,
+                      customKidsUnitPrice: e.target.checked ? String(DEFAULT_KIDS_4_11_PRICE) : "",
+                    })
+                  }
+                />
+              </label>
+              <input
+                type="number"
+                min="0"
+                className="w27-input"
+                placeholder="Enter custom kids (4–11) price"
+                disabled={!form.useCustomKidsRate}
+                value={form.useCustomKidsRate ? form.customKidsUnitPrice : DEFAULT_KIDS_4_11_PRICE}
+                onChange={(e) => updateCustomPricing({ customKidsUnitPrice: e.target.value })}
               />
             </div>
           </div>
@@ -860,18 +1006,28 @@ export default function Welcome2027ManualEntry() {
             </div>
 
             <div className="w27-bill-row">
-              <span>Adults Age 11+ ({tierInfo.adults} × {formatINR(tierInfo.effectiveRate)})</span>
-              <strong>{formatINR(tierInfo.baseAmount)}</strong>
+              <span>Adults Age 12+ ({tierInfo.adults} × {formatINR(tierInfo.effectiveRate)})</span>
+              <strong>{formatINR(tierInfo.adultSubtotal)}</strong>
             </div>
 
             <div className="w27-bill-row">
-              <span>Kids Age 4–10 ({tierInfo.kids} × FREE)</span>
+              <span>Kids Age 4–11 ({tierInfo.paidKids} × {formatINR(tierInfo.effectiveKidsRate)})</span>
+              <strong>{formatINR(tierInfo.kidsSubtotal)}</strong>
+            </div>
+
+            <div className="w27-bill-row">
+              <span>Kids Below 4 ({tierInfo.freeKids} × FREE)</span>
               <strong style={{ color: "#86efac" }}>₹0 (Free)</strong>
             </div>
 
             <div className="w27-bill-row">
               <span>Total Guests</span>
               <strong>{tierInfo.totalHeadcount} Person(s)</strong>
+            </div>
+
+            <div className="w27-bill-row">
+              <span>Base Fare</span>
+              <strong>{formatINR(tierInfo.baseAmount)}</strong>
             </div>
 
             <div className="w27-bill-row discount">

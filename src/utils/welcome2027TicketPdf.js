@@ -37,6 +37,15 @@ export async function downloadWelcome2027TicketPdf(booking) {
 
   const adultCount = Number(booking.adult_count || 0);
   const kidsCount = Number(booking.kids_count || 0);
+  const paidKidsCount = Number(booking.paid_kids_count || 0);
+  const freeKidsCount =
+    paidKidsCount === 0 && Number(booking.free_kids_count || 0) === 0 && kidsCount > 0
+      ? kidsCount
+      : Number(booking.free_kids_count || 0);
+  const kidsBreakdown = [];
+  if (paidKidsCount > 0) kidsBreakdown.push(`${paidKidsCount} Age 4–11`);
+  if (freeKidsCount > 0) kidsBreakdown.push(`${freeKidsCount} Below 4 Free`);
+  const kidsLabel = kidsBreakdown.length > 0 ? `${kidsCount} (${kidsBreakdown.join(", ")})` : `${kidsCount}`;
   const totalTickets = Number(booking.total_headcount || adultCount + kidsCount);
   const contactLine = [booking.phone, booking.email].filter(Boolean).join(" • ");
   const paymentBadge =
@@ -115,7 +124,7 @@ export async function downloadWelcome2027TicketPdf(booking) {
           <tr>
             <td style="padding:9px 14px;border-bottom:1px solid #f1e6d8;font-size:12.5px;font-weight:700;color:#7a112c;">Ticket Count</td>
             <td style="padding:9px 14px;border-bottom:1px solid #f1e6d8;font-size:13px;font-weight:800;color:#1e0a0e;text-align:right;">
-              Adult - ${adultCount}, Kids - ${kidsCount}
+              Adult - ${adultCount}, Kids - ${kidsLabel}
             </td>
           </tr>
           <tr>

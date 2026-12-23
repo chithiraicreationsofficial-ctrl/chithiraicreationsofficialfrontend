@@ -76,7 +76,7 @@ export default function Welcome2027Dashboard() {
       String(r.pricing_tier).startsWith("Group 20+")
     ).length;
     const kidsOnlyCount = registrations.filter((r) =>
-      String(r.pricing_tier).startsWith("Kids Only")
+      String(r.pricing_tier).startsWith("Kids")
     ).length;
     const customCount = registrations.filter((r) =>
       String(r.pricing_tier).startsWith("Custom")
@@ -304,7 +304,9 @@ export default function Welcome2027Dashboard() {
               </div>
               <div className="meta-stat-pill">
                 <span className="meta-bullet blue-bullet" />
-                <span>Age 4–10: Free Entry ({stats.totalKids || 0} kids booked free)</span>
+                <span>
+                  Below 4: Free ({stats.totalFreeKids || 0}) • Age 4–11: ₹799 ({stats.totalPaidKids || 0})
+                </span>
               </div>
             </div>
           </div>
