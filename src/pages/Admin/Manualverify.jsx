@@ -633,13 +633,6 @@ export default function Manualverify() {
             </div>
           </div>
         )}
-
-        {/* Strict Entry Policy Banner */}
-        <div className="mv-rules-alert">
-          <strong className="title">⚠️ STRICT VENUE RULES &amp; POLICY</strong>
-          • <strong>Alcohol Strictly Not Allowed:</strong> Guests who have consumed alcohol or bring alcohol will <strong>strictly NOT be permitted inside</strong>.<br />
-          • <strong>No Refund Policy:</strong> Tickets once booked are <strong>strictly non-refundable</strong> under any circumstances (including denied entry due to alcohol rules).
-        </div>
       </div>
     </div>
   );
