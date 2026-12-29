@@ -129,8 +129,7 @@ export default function Manualverify() {
     }
   };
 
-  const handleBatchCheckIn = async (e) => {
-    e.preventDefault();
+  const submitCheckIn = async (modeToUse) => {
     if (!passData) return;
 
     if (isLegacyTicket) {
@@ -159,11 +158,11 @@ export default function Manualverify() {
         ? Number(passData.free_kids_remaining)
         : Math.max(0, Number(passData.free_kids_count || 0) - Number(passData.free_kids_entered || 0));
 
-    const targetAdults = checkInMode === "all" ? Number(passData.adults_remaining || 0) : enterAdults;
-    const targetPaidKids = checkInMode === "all" ? allPaidKidsRem : enterPaidKids;
-    const targetFreeKids = checkInMode === "all" ? allFreeKidsRem : enterFreeKids;
+    const targetAdults = modeToUse === "all" ? Number(passData.adults_remaining || 0) : enterAdults;
+    const targetPaidKids = modeToUse === "all" ? allPaidKidsRem : enterPaidKids;
+    const targetFreeKids = modeToUse === "all" ? allFreeKidsRem : enterFreeKids;
     const targetNote =
-      checkInMode === "all" ? "Confirm All full check-in" : waveNote.trim();
+      modeToUse === "all" ? "Confirm Entry full check-in" : waveNote.trim();
 
     if (targetAdults + targetPaidKids + targetFreeKids <= 0) {
       toast.error("Select at least 1 guest entering in this wave");
@@ -196,6 +195,11 @@ export default function Manualverify() {
     } finally {
       setSubmittingWave(false);
     }
+  };
+
+  const handleBatchCheckIn = async (e) => {
+    e.preventDefault();
+    await submitCheckIn(checkInMode);
   };
 
   const formatDate = (val) => {
@@ -399,26 +403,37 @@ export default function Manualverify() {
               </strong>
             </p>
 
-            {/* Simple 2-Option Selector: Confirm All (default) or Customize */}
-            <div className="mv-mode-switch">
-              <button
-                type="button"
-                className={`mv-mode-btn ${checkInMode === "all" ? "active" : ""}`}
-                onClick={() => setCheckInMode("all")}
-              >
-                ✅ Confirm All ({passData.total_remaining})
-              </button>
+            {/* Left: Customize Entry | Right: Confirm Entry (default) */}
+            <div className="mv-mode-switch" style={{ marginBottom: checkInMode === "custom" ? "14px" : "0" }}>
               <button
                 type="button"
                 className={`mv-mode-btn custom ${checkInMode === "custom" ? "active" : ""}`}
+                disabled={submittingWave}
                 onClick={() => {
-                  setCheckInMode("custom");
-                  setEnterAdults(passData.adults_remaining);
-                  setEnterPaidKids(paidKidsRemainingCount);
-                  setEnterFreeKids(freeKidsRemainingCount);
+                  if (checkInMode === "custom") {
+                    setCheckInMode("all");
+                  } else {
+                    setCheckInMode("custom");
+                    setEnterAdults(passData.adults_remaining);
+                    setEnterPaidKids(paidKidsRemainingCount);
+                    setEnterFreeKids(freeKidsRemainingCount);
+                  }
                 }}
               >
-                ✏️ Customize Entry
+                ✏️ Customize
+              </button>
+              <button
+                type="button"
+                className={`mv-mode-btn ${checkInMode === "all" ? "active" : ""}`}
+                disabled={submittingWave}
+                onClick={() => {
+                  setCheckInMode("all");
+                  submitCheckIn("all");
+                }}
+              >
+                {submittingWave && checkInMode === "all"
+                  ? "Verifying..."
+                  : `✅ Confirm Entry (${passData.total_remaining})`}
               </button>
             </div>
 
@@ -555,27 +570,20 @@ export default function Manualverify() {
                     boxSizing: "border-box",
                   }}
                 />
+
+                <button
+                  type="submit"
+                  className="mv-checkin-btn"
+                  disabled={submittingWave || enterAdults + enterPaidKids + enterFreeKids <= 0}
+                >
+                  {submittingWave
+                    ? "Verifying..."
+                    : `✅ Verify (${enterAdults + enterPaidKids + enterFreeKids} Guest${
+                        enterAdults + enterPaidKids + enterFreeKids === 1 ? "" : "s"
+                      })`}
+                </button>
               </>
             )}
-
-            <button
-              type="submit"
-              className="mv-checkin-btn"
-              disabled={
-                submittingWave ||
-                (checkInMode === "custom" && enterAdults + enterPaidKids + enterFreeKids <= 0)
-              }
-            >
-              {submittingWave
-                ? "Verifying..."
-                : checkInMode === "all"
-                ? `✅ Verify & Confirm All (${passData.total_remaining} Guest${
-                    passData.total_remaining === 1 ? "" : "s"
-                  })`
-                : `✅ Verify & Confirm Entry (${enterAdults + enterPaidKids + enterFreeKids} Guest${
-                    enterAdults + enterPaidKids + enterFreeKids === 1 ? "" : "s"
-                  })`}
-            </button>
           </form>
         )}
 
