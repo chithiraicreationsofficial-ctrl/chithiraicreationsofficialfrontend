@@ -394,19 +394,19 @@ export default function Welcome2027Registrations() {
           </div>
         </div>
         <div className="w27-kpi-card">
+          <small>Free Passes</small>
+          <strong style={{ color: "#047857" }}>{stats.freePassHeadcount || 0}</strong>
+          <div className="w27-kpi-sub">
+            {stats.freePassBookings || 0} Passes • Entered: {stats.freePassEntered || 0} / {stats.freePassHeadcount || 0}
+          </div>
+        </div>
+        <div className="w27-kpi-card">
           <small>Guests Entered</small>
           <strong>
             {stats.paidGuestsEntered || 0} / {stats.paidHeadcount || 0}
           </strong>
           <div className="w27-kpi-sub">
             Excl. Free Pass • Full: {stats.paidAttendedCount || 0}
-          </div>
-        </div>
-        <div className="w27-kpi-card">
-          <small>Free Passes</small>
-          <strong style={{ color: "#047857" }}>{stats.freePassHeadcount || 0}</strong>
-          <div className="w27-kpi-sub">
-            {stats.freePassBookings || 0} Passes • Entered: {stats.freePassEntered || 0} / {stats.freePassHeadcount || 0}
           </div>
         </div>
       </div>

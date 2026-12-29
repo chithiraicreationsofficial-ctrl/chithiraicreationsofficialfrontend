@@ -206,21 +206,6 @@ export default function Welcome2027Dashboard() {
           </div>
         </div>
 
-        <div className="metric-box completed-box" style={{ padding: "16px 14px", gap: "12px" }}>
-          <div className="metric-icon-circle completed-circle" style={{ width: "42px", height: "42px", fontSize: "1.2rem" }}>
-            <FiCheckCircle />
-          </div>
-          <div className="metric-text-wrap" style={{ minWidth: 0 }}>
-            <span className="metric-label">Guests Entered</span>
-            <span className="metric-value" style={{ fontSize: "1.35rem" }}>
-              {stats.paidGuestsEntered || 0} / {stats.paidHeadcount || 0}
-            </span>
-            <span className="metric-note">
-              Excl. Free Pass • Partial: {stats.paidPartialCount || 0} • Full: {stats.paidAttendedCount || 0}
-            </span>
-          </div>
-        </div>
-
         <div className="metric-box verified-box" style={{ padding: "16px 14px", gap: "12px" }}>
           <div className="metric-icon-circle verified-circle" style={{ width: "42px", height: "42px", fontSize: "1.2rem" }}>
             <FiGift />
@@ -232,6 +217,21 @@ export default function Welcome2027Dashboard() {
             </span>
             <span className="metric-note">
               {stats.freePassBookings || 0} Free Passes • Entered: {stats.freePassEntered || 0} / {stats.freePassHeadcount || 0}
+            </span>
+          </div>
+        </div>
+
+        <div className="metric-box completed-box" style={{ padding: "16px 14px", gap: "12px" }}>
+          <div className="metric-icon-circle completed-circle" style={{ width: "42px", height: "42px", fontSize: "1.2rem" }}>
+            <FiCheckCircle />
+          </div>
+          <div className="metric-text-wrap" style={{ minWidth: 0 }}>
+            <span className="metric-label">Guests Entered</span>
+            <span className="metric-value" style={{ fontSize: "1.35rem" }}>
+              {stats.paidGuestsEntered || 0} / {stats.paidHeadcount || 0}
+            </span>
+            <span className="metric-note">
+              Excl. Free Pass • Partial: {stats.paidPartialCount || 0} • Full: {stats.paidAttendedCount || 0}
             </span>
           </div>
         </div>
