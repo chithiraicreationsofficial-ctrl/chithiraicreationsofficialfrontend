@@ -2,24 +2,22 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { adminAPI, welcome2027API } from "../../services/apiService";
-import { downloadWelcome2027TicketPdf } from "../../utils/welcome2027TicketPdf";
 import "./Manualverify.css";
 
 export default function Manualverify() {
   const [passData, setPassData] = useState(null);
-  const [decryptedFromToken, setDecryptedFromToken] = useState(false);
   const [isLegacyTicket, setIsLegacyTicket] = useState(false);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState("");
   const [isAdmin, setIsAdmin] = useState(false);
 
-  // Split Group Check-In Controls
+  // Check-In Mode ('all' = Confirm All selected by default; 'custom' = Customize Entry panel)
+  const [checkInMode, setCheckInMode] = useState("all");
   const [enterAdults, setEnterAdults] = useState(0);
   const [enterPaidKids, setEnterPaidKids] = useState(0);
   const [enterFreeKids, setEnterFreeKids] = useState(0);
   const [waveNote, setWaveNote] = useState("");
   const [submittingWave, setSubmittingWave] = useState(false);
-  const [downloadingPdf, setDownloadingPdf] = useState(false);
 
   const loadPass = useCallback(async () => {
     const params = new URLSearchParams(window.location.search);
@@ -41,8 +39,8 @@ export default function Manualverify() {
         if (res.data?.success && res.data.data?.booking) {
           const b = res.data.data.booking;
           setPassData(b);
-          setDecryptedFromToken(Boolean(res.data.data.decryptedFromToken));
           setIsLegacyTicket(false);
+          setCheckInMode("all");
           setEnterAdults(b.adults_remaining);
           setEnterPaidKids(b.paid_kids_remaining ?? b.paid_kids_count ?? 0);
           setEnterFreeKids(b.free_kids_remaining ?? b.free_kids_count ?? 0);
@@ -56,8 +54,8 @@ export default function Manualverify() {
         if (res.data?.success && res.data.data?.booking) {
           const b = res.data.data.booking;
           setPassData(b);
-          setDecryptedFromToken(Boolean(res.data.data.decryptedFromToken));
           setIsLegacyTicket(false);
+          setCheckInMode("all");
           setEnterAdults(b.adults_remaining);
           setEnterPaidKids(b.paid_kids_remaining ?? b.paid_kids_count ?? 0);
           setEnterFreeKids(b.free_kids_remaining ?? b.free_kids_count ?? 0);
@@ -152,7 +150,22 @@ export default function Manualverify() {
       return;
     }
 
-    if (enterAdults + enterPaidKids + enterFreeKids <= 0) {
+    const allPaidKidsRem =
+      passData.paid_kids_remaining !== undefined
+        ? Number(passData.paid_kids_remaining)
+        : Math.max(0, Number(passData.paid_kids_count || 0) - Number(passData.paid_kids_entered || 0));
+    const allFreeKidsRem =
+      passData.free_kids_remaining !== undefined
+        ? Number(passData.free_kids_remaining)
+        : Math.max(0, Number(passData.free_kids_count || 0) - Number(passData.free_kids_entered || 0));
+
+    const targetAdults = checkInMode === "all" ? Number(passData.adults_remaining || 0) : enterAdults;
+    const targetPaidKids = checkInMode === "all" ? allPaidKidsRem : enterPaidKids;
+    const targetFreeKids = checkInMode === "all" ? allFreeKidsRem : enterFreeKids;
+    const targetNote =
+      checkInMode === "all" ? "Confirm All full check-in" : waveNote.trim();
+
+    if (targetAdults + targetPaidKids + targetFreeKids <= 0) {
       toast.error("Select at least 1 guest entering in this wave");
       return;
     }
@@ -160,10 +173,10 @@ export default function Manualverify() {
     setSubmittingWave(true);
     try {
       const res = await welcome2027API.batchCheckIn(passData.booking_id, {
-        enterAdults,
-        enterPaidKids,
-        enterFreeKids,
-        note: waveNote.trim(),
+        enterAdults: targetAdults,
+        enterPaidKids: targetPaidKids,
+        enterFreeKids: targetFreeKids,
+        note: targetNote,
       });
       if (res.data?.success && res.data.data?.booking) {
         const updated = res.data.data.booking;
@@ -172,6 +185,7 @@ export default function Manualverify() {
         setEnterPaidKids(updated.paid_kids_remaining ?? 0);
         setEnterFreeKids(updated.free_kids_remaining ?? 0);
         setWaveNote("");
+        setCheckInMode("all");
         toast.success(res.data.message);
         fireConfetti();
       } else {
@@ -339,14 +353,14 @@ export default function Manualverify() {
                     <span>
                       {isFreePassBooking
                         ? "Free Pass (₹0)"
-                        : `${adultCount} Adult • ${paidKidsCount} Kids (4–11)`}
+                        : `${adultCount} Adult • ${paidKidsCount} Kids`}
                     </span>
                   </div>
                   <div className="mv-split-col free-col">
                     <small style={{ color: "#dc2626" }}>Free Tickets</small>
                     <strong style={{ color: "#dc2626" }}>{freeTicketsCount}</strong>
                     <span>
-                      {isFreePassBooking ? "Free Pass ₹0" : `${freeKidsCount} Below 4 Free`}
+                      {isFreePassBooking ? "Free Pass" : `${freeKidsCount} Free`}
                     </span>
                   </div>
                 </div>
@@ -371,296 +385,194 @@ export default function Manualverify() {
             <div className="mv-progress-track">
               <div className="mv-progress-fill" style={{ width: `${enteredPct}%` }} />
             </div>
-
-            {/* Detailed Paid vs Free Tickets & Age Breakdown */}
-            <div
-              style={{
-                background: "#fffaf2",
-                border: "1.5px solid #eadfce",
-                borderRadius: "14px",
-                padding: "13px 15px",
-                marginBottom: "12px",
-              }}
-            >
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginBottom: "10px" }}>
-                <span
-                  style={{
-                    background: "#dcfce7",
-                    color: "#166534",
-                    border: "1px solid #86efac",
-                    padding: "4px 11px",
-                    borderRadius: "999px",
-                    fontSize: "0.78rem",
-                    fontWeight: 800,
-                  }}
-                >
-                  Paid Tickets - {paidTicketsCount}
-                </span>
-                <span
-                  style={{
-                    background: "#fee2e2",
-                    color: "#b91c1c",
-                    border: "1px solid #fca5a5",
-                    padding: "4px 11px",
-                    borderRadius: "999px",
-                    fontSize: "0.78rem",
-                    fontWeight: 800,
-                  }}
-                >
-                  Free Tickets - {freeTicketsCount}
-                </span>
-                <span
-                  style={{
-                    background: "#fef3c7",
-                    color: "#92400e",
-                    padding: "4px 11px",
-                    borderRadius: "999px",
-                    fontSize: "0.78rem",
-                    fontWeight: 800,
-                  }}
-                >
-                  Total Guests - {passData.total_headcount}
-                </span>
-              </div>
-
-              <div style={{ display: "flex", flexDirection: "column", gap: "4px", fontSize: "0.9rem", color: "#1e0a0e" }}>
-                <div>
-                  🧑 Adults (12+): <strong>{adultCount}</strong>
-                </div>
-                {paidKidsCount > 0 && (
-                  <div style={{ color: "#b45309" }}>
-                    🧒 Kids (4–11 @ ₹{isFreePassBooking ? 0 : kidsUnitPrice.toLocaleString("en-IN")}):{" "}
-                    <strong>{paidKidsCount}</strong>
-                  </div>
-                )}
-                {(freeKidsCount > 0 || kidsCount === 0) && (
-                  <div style={{ color: "#dc2626" }}>
-                    👶 Below 4 Free: <strong>{freeKidsCount}</strong>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {!isLegacyTicket && (
-              <div style={{ marginTop: "16px", display: "flex", flexWrap: "wrap", gap: "10px", alignItems: "center", justifyContent: "space-between", paddingTop: "14px", borderTop: "1px dashed #e2e8f0" }}>
-                <div style={{ fontSize: "0.78rem", color: "#9f1239", fontWeight: 600 }}>
-                  ⚠️ 100% Non-Alcoholic Event • Strictly No Refund Policy Applies
-                </div>
-                <button
-                  type="button"
-                  disabled={downloadingPdf}
-                  onClick={async () => {
-                    setDownloadingPdf(true);
-                    try {
-                      await downloadWelcome2027TicketPdf(passData);
-                      toast.success("VIP Ticket PDF downloaded!");
-                    } catch (err) {
-                      toast.error(err?.message || "Failed to download Ticket PDF");
-                    } finally {
-                      setDownloadingPdf(false);
-                    }
-                  }}
-                  style={{
-                    background: "linear-gradient(135deg, #2b060b 0%, #881337 100%)",
-                    color: "#fde68a",
-                    border: "1.5px solid #f7d05b",
-                    borderRadius: "10px",
-                    padding: "9px 16px",
-                    fontSize: "0.84rem",
-                    fontWeight: 800,
-                    cursor: "pointer",
-                  }}
-                >
-                  {downloadingPdf ? "Generating PDF..." : "📄 Download Official Ticket PDF"}
-                </button>
-              </div>
-            )}
           </div>
         </div>
 
-        {/* Admin Split / Batch Check-In Console */}
+        {/* Simple Gate Check-In Console (Confirm All OR Customize) */}
         {isAdmin && passData.total_remaining > 0 && (
           <form onSubmit={handleBatchCheckIn} className="mv-gate-card">
-            <h3>🚪 Gate Batch Check-In (Split Arrival Supported)</h3>
+            <h3>🚪 Gate Check-In</h3>
             <p className="mv-gate-sub">
               Remaining:{" "}
               <strong>
-                {passData.adults_remaining} Adults, {paidKidsRemainingCount} Paid Kids (4–11), {freeKidsRemainingCount} Free Tickets (&lt;4)
+                {passData.adults_remaining} Adults, {paidKidsRemainingCount} Paid Kids, {freeKidsRemainingCount} Free Tickets
               </strong>
             </p>
 
-            <div className="mv-wave-controls">
-              <div className="mv-stepper-card">
-                <label>
-                  <span>Adults (12+) Entering</span>
-                  <span>Max: {passData.adults_remaining}</span>
-                </label>
-                <div className="mv-step-row">
-                  <button
-                    type="button"
-                    className="mv-step-btn"
-                    onClick={() => setEnterAdults((v) => Math.max(0, v - 1))}
-                    disabled={enterAdults <= 0}
-                  >
-                    −
-                  </button>
-                  <input
-                    type="number"
-                    min="0"
-                    max={passData.adults_remaining}
-                    className="mv-step-val"
-                    value={enterAdults}
-                    onChange={(e) =>
-                      setEnterAdults(
-                        Math.min(passData.adults_remaining, Math.max(0, parseInt(e.target.value, 10) || 0))
-                      )
-                    }
-                  />
-                  <button
-                    type="button"
-                    className="mv-step-btn"
-                    onClick={() => setEnterAdults((v) => Math.min(passData.adults_remaining, v + 1))}
-                    disabled={enterAdults >= passData.adults_remaining}
-                  >
-                    +
-                  </button>
-                </div>
-              </div>
-
-              {(paidKidsCount > 0 || paidKidsRemainingCount > 0) && (
-                <div className="mv-stepper-card">
-                  <label>
-                    <span>Kids (4–11 Paid) Entering</span>
-                    <span>Max: {paidKidsRemainingCount}</span>
-                  </label>
-                  <div className="mv-step-row">
-                    <button
-                      type="button"
-                      className="mv-step-btn"
-                      onClick={() => setEnterPaidKids((v) => Math.max(0, v - 1))}
-                      disabled={enterPaidKids <= 0}
-                    >
-                      −
-                    </button>
-                    <input
-                      type="number"
-                      min="0"
-                      max={paidKidsRemainingCount}
-                      className="mv-step-val"
-                      value={enterPaidKids}
-                      onChange={(e) =>
-                        setEnterPaidKids(
-                          Math.min(paidKidsRemainingCount, Math.max(0, parseInt(e.target.value, 10) || 0))
-                        )
-                      }
-                    />
-                    <button
-                      type="button"
-                      className="mv-step-btn"
-                      onClick={() => setEnterPaidKids((v) => Math.min(paidKidsRemainingCount, v + 1))}
-                      disabled={enterPaidKids >= paidKidsRemainingCount}
-                    >
-                      +
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {(freeKidsCount > 0 || freeKidsRemainingCount > 0) && (
-                <div className="mv-stepper-card free-stepper">
-                  <label>
-                    <span style={{ color: "#dc2626" }}>Free Tickets (Below 4) Entering</span>
-                    <span>Max: {freeKidsRemainingCount}</span>
-                  </label>
-                  <div className="mv-step-row">
-                    <button
-                      type="button"
-                      className="mv-step-btn"
-                      onClick={() => setEnterFreeKids((v) => Math.max(0, v - 1))}
-                      disabled={enterFreeKids <= 0}
-                    >
-                      −
-                    </button>
-                    <input
-                      type="number"
-                      min="0"
-                      max={freeKidsRemainingCount}
-                      className="mv-step-val"
-                      value={enterFreeKids}
-                      onChange={(e) =>
-                        setEnterFreeKids(
-                          Math.min(freeKidsRemainingCount, Math.max(0, parseInt(e.target.value, 10) || 0))
-                        )
-                      }
-                    />
-                    <button
-                      type="button"
-                      className="mv-step-btn"
-                      onClick={() => setEnterFreeKids((v) => Math.min(freeKidsRemainingCount, v + 1))}
-                      disabled={enterFreeKids >= freeKidsRemainingCount}
-                    >
-                      +
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Quick Wave Selectors */}
-            <div className="mv-quick-waves">
+            {/* Simple 2-Option Selector: Confirm All (default) or Customize */}
+            <div className="mv-mode-switch">
               <button
                 type="button"
-                className="mv-wave-chip"
+                className={`mv-mode-btn ${checkInMode === "all" ? "active" : ""}`}
+                onClick={() => setCheckInMode("all")}
+              >
+                ✅ Confirm All ({passData.total_remaining})
+              </button>
+              <button
+                type="button"
+                className={`mv-mode-btn custom ${checkInMode === "custom" ? "active" : ""}`}
                 onClick={() => {
+                  setCheckInMode("custom");
                   setEnterAdults(passData.adults_remaining);
                   setEnterPaidKids(paidKidsRemainingCount);
                   setEnterFreeKids(freeKidsRemainingCount);
                 }}
               >
-                All Remaining ({passData.total_remaining})
+                ✏️ Customize Entry
               </button>
-              {[1, 2, 3, 5].map(
-                (n) =>
-                  passData.adults_remaining >= n && (
-                    <button
-                      key={n}
-                      type="button"
-                      className="mv-wave-chip"
-                      onClick={() => {
-                        setEnterAdults(n);
-                        setEnterPaidKids(0);
-                        setEnterFreeKids(0);
-                      }}
-                    >
-                      +{n} Adult{n > 1 ? "s" : ""}
-                    </button>
-                  )
-              )}
             </div>
 
-            <input
-              type="text"
-              placeholder="Optional wave note (e.g. First 5 arrived, Balance 3 later)"
-              value={waveNote}
-              onChange={(e) => setWaveNote(e.target.value)}
-              style={{
-                width: "100%",
-                padding: "9px 12px",
-                borderRadius: "10px",
-                border: "1.5px solid #cbd5e1",
-                marginBottom: "12px",
-                boxSizing: "border-box",
-              }}
-            />
+            {checkInMode === "custom" && (
+              <>
+                <div className="mv-wave-controls">
+                  <div className="mv-stepper-card">
+                    <label>
+                      <span>Adults Entering</span>
+                      <span>Max: {passData.adults_remaining}</span>
+                    </label>
+                    <div className="mv-step-row">
+                      <button
+                        type="button"
+                        className="mv-step-btn"
+                        onClick={() => setEnterAdults((v) => Math.max(0, v - 1))}
+                        disabled={enterAdults <= 0}
+                      >
+                        −
+                      </button>
+                      <input
+                        type="number"
+                        min="0"
+                        max={passData.adults_remaining}
+                        className="mv-step-val"
+                        value={enterAdults}
+                        onChange={(e) =>
+                          setEnterAdults(
+                            Math.min(passData.adults_remaining, Math.max(0, parseInt(e.target.value, 10) || 0))
+                          )
+                        }
+                      />
+                      <button
+                        type="button"
+                        className="mv-step-btn"
+                        onClick={() => setEnterAdults((v) => Math.min(passData.adults_remaining, v + 1))}
+                        disabled={enterAdults >= passData.adults_remaining}
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
+
+                  {(paidKidsCount > 0 || paidKidsRemainingCount > 0) && (
+                    <div className="mv-stepper-card">
+                      <label>
+                        <span>Paid Kids Entering</span>
+                        <span>Max: {paidKidsRemainingCount}</span>
+                      </label>
+                      <div className="mv-step-row">
+                        <button
+                          type="button"
+                          className="mv-step-btn"
+                          onClick={() => setEnterPaidKids((v) => Math.max(0, v - 1))}
+                          disabled={enterPaidKids <= 0}
+                        >
+                          −
+                        </button>
+                        <input
+                          type="number"
+                          min="0"
+                          max={paidKidsRemainingCount}
+                          className="mv-step-val"
+                          value={enterPaidKids}
+                          onChange={(e) =>
+                            setEnterPaidKids(
+                              Math.min(paidKidsRemainingCount, Math.max(0, parseInt(e.target.value, 10) || 0))
+                            )
+                          }
+                        />
+                        <button
+                          type="button"
+                          className="mv-step-btn"
+                          onClick={() => setEnterPaidKids((v) => Math.min(paidKidsRemainingCount, v + 1))}
+                          disabled={enterPaidKids >= paidKidsRemainingCount}
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {(freeKidsCount > 0 || freeKidsRemainingCount > 0) && (
+                    <div className="mv-stepper-card free-stepper">
+                      <label>
+                        <span style={{ color: "#dc2626" }}>Free Tickets Entering</span>
+                        <span>Max: {freeKidsRemainingCount}</span>
+                      </label>
+                      <div className="mv-step-row">
+                        <button
+                          type="button"
+                          className="mv-step-btn"
+                          onClick={() => setEnterFreeKids((v) => Math.max(0, v - 1))}
+                          disabled={enterFreeKids <= 0}
+                        >
+                          −
+                        </button>
+                        <input
+                          type="number"
+                          min="0"
+                          max={freeKidsRemainingCount}
+                          className="mv-step-val"
+                          value={enterFreeKids}
+                          onChange={(e) =>
+                            setEnterFreeKids(
+                              Math.min(freeKidsRemainingCount, Math.max(0, parseInt(e.target.value, 10) || 0))
+                            )
+                          }
+                        />
+                        <button
+                          type="button"
+                          className="mv-step-btn"
+                          onClick={() => setEnterFreeKids((v) => Math.min(freeKidsRemainingCount, v + 1))}
+                          disabled={enterFreeKids >= freeKidsRemainingCount}
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <input
+                  type="text"
+                  placeholder="Optional wave note (e.g. First 5 arrived, Balance later)"
+                  value={waveNote}
+                  onChange={(e) => setWaveNote(e.target.value)}
+                  style={{
+                    width: "100%",
+                    padding: "9px 12px",
+                    borderRadius: "10px",
+                    border: "1.5px solid #cbd5e1",
+                    marginBottom: "12px",
+                    boxSizing: "border-box",
+                  }}
+                />
+              </>
+            )}
 
             <button
               type="submit"
               className="mv-checkin-btn"
-              disabled={submittingWave || enterAdults + enterPaidKids + enterFreeKids <= 0}
+              disabled={
+                submittingWave ||
+                (checkInMode === "custom" && enterAdults + enterPaidKids + enterFreeKids <= 0)
+              }
             >
               {submittingWave
-                ? "Recording Check-In..."
-                : `✅ Confirm Gate Entry (${enterAdults + enterPaidKids + enterFreeKids} Guest${
+                ? "Verifying..."
+                : checkInMode === "all"
+                ? `✅ Verify & Confirm All (${passData.total_remaining} Guest${
+                    passData.total_remaining === 1 ? "" : "s"
+                  })`
+                : `✅ Verify & Confirm Entry (${enterAdults + enterPaidKids + enterFreeKids} Guest${
                     enterAdults + enterPaidKids + enterFreeKids === 1 ? "" : "s"
                   })`}
             </button>
@@ -700,7 +612,7 @@ export default function Manualverify() {
                   <div>
                     <strong>Wave #{w.batch}:</strong> +{w.adults} Adult(s)
                     {w.paidKids !== undefined || w.freeKids !== undefined
-                      ? `, +${w.paidKids || 0} Paid Kid(s), +${w.freeKids || 0} Free (<4)`
+                      ? `, +${w.paidKids || 0} Paid Kid(s), +${w.freeKids || 0} Free`
                       : `, +${w.kids} Kid(s)`}{" "}
                     ({w.total} entered)
                     {w.note ? ` — "${w.note}"` : ""}
