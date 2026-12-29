@@ -349,8 +349,8 @@ export default function Manualverify() {
                 <small>Total Tickets ({passData.total_headcount})</small>
                 <div className="mv-split-cols">
                   <div className="mv-split-col">
-                    <small style={{ color: "#881337" }}>Paid Tickets</small>
-                    <strong style={{ color: "#881337" }}>{paidTicketsCount}</strong>
+                    <small style={{ color: "#15803d" }}>Paid Tickets</small>
+                    <strong style={{ color: "#15803d" }}>{paidTicketsCount}</strong>
                     <span>
                       {isFreePassBooking
                         ? "Free Pass (₹0)"
@@ -358,8 +358,8 @@ export default function Manualverify() {
                     </span>
                   </div>
                   <div className="mv-split-col free-col">
-                    <small style={{ color: "#15803d" }}>Free Tickets</small>
-                    <strong style={{ color: "#15803d" }}>{freeTicketsCount}</strong>
+                    <small style={{ color: "#dc2626" }}>Free Tickets</small>
+                    <strong style={{ color: "#dc2626" }}>{freeTicketsCount}</strong>
                     <span>
                       {isFreePassBooking ? "Free Pass ₹0" : `${freeKidsCount} Below 4 Free`}
                     </span>
@@ -400,8 +400,9 @@ export default function Manualverify() {
               <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginBottom: "10px" }}>
                 <span
                   style={{
-                    background: "#881337",
-                    color: "#ffffff",
+                    background: "#dcfce7",
+                    color: "#166534",
+                    border: "1px solid #86efac",
                     padding: "4px 11px",
                     borderRadius: "999px",
                     fontSize: "0.78rem",
@@ -412,9 +413,9 @@ export default function Manualverify() {
                 </span>
                 <span
                   style={{
-                    background: "#dcfce7",
-                    color: "#166534",
-                    border: "1px solid #86efac",
+                    background: "#fee2e2",
+                    color: "#b91c1c",
+                    border: "1px solid #fca5a5",
                     padding: "4px 11px",
                     borderRadius: "999px",
                     fontSize: "0.78rem",
@@ -448,7 +449,7 @@ export default function Manualverify() {
                   </div>
                 )}
                 {(freeKidsCount > 0 || kidsCount === 0) && (
-                  <div style={{ color: "#15803d" }}>
+                  <div style={{ color: "#dc2626" }}>
                     👶 Below 4 Free: <strong>{freeKidsCount}</strong>
                   </div>
                 )}
@@ -466,11 +467,13 @@ export default function Manualverify() {
               </div>
               <div>
                 <small>Paid Tickets</small>
-                <strong>Total Paid - {paidTicketsCount} (Total: {passData.total_headcount})</strong>
+                <strong style={{ color: "#15803d" }}>
+                  Total Paid - {paidTicketsCount} (Total: {passData.total_headcount})
+                </strong>
               </div>
               <div style={{ gridColumn: "1 / -1", borderTop: "1px dashed #d6c8b4", paddingTop: "8px" }}>
                 <small>Free Tickets</small>
-                <strong style={{ color: "#15803d" }}>
+                <strong style={{ color: "#dc2626" }}>
                   Free Tickets - {freeTicketsCount} ({isFreePassBooking ? "Free Pass ₹0" : "Below 4 Free"})
                 </strong>
               </div>
@@ -604,7 +607,7 @@ export default function Manualverify() {
               {(freeKidsCount > 0 || freeKidsRemainingCount > 0) && (
                 <div className="mv-stepper-card free-stepper">
                   <label>
-                    <span style={{ color: "#15803d" }}>Free Tickets (Below 4) Entering</span>
+                    <span style={{ color: "#dc2626" }}>Free Tickets (Below 4) Entering</span>
                     <span>Max: {freeKidsRemainingCount}</span>
                   </label>
                   <div className="mv-step-row">

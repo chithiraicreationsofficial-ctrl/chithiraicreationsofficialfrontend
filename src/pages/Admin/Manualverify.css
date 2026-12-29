@@ -179,19 +179,19 @@
 .mv-split-col {
   padding: 6px 8px;
   border-radius: 10px;
-  background: #fffaf2;
-  border: 1px solid #eadfce;
+  background: #ecfdf5;
+  border: 1px solid #86efac;
 }
 
 .mv-split-col.free-col {
-  background: #ecfdf5;
-  border-color: #86efac;
+  background: #fff1f2;
+  border-color: #fda4af;
 }
 
 .mv-stepper-card.free-stepper {
   grid-column: 1 / -1;
-  border-color: #86efac;
-  background: #ecfdf5;
+  border-color: #fda4af;
+  background: #fff1f2;
 }
 
 .mv-count-box {
