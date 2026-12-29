@@ -160,9 +160,38 @@
 /* Headcount Progress Grid */
 .mv-count-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 10px;
   margin-bottom: 14px;
+}
+
+.mv-count-box.mv-total-split-box {
+  grid-column: 1 / -1;
+}
+
+.mv-split-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.mv-split-col {
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: #fffaf2;
+  border: 1px solid #eadfce;
+}
+
+.mv-split-col.free-col {
+  background: #ecfdf5;
+  border-color: #86efac;
+}
+
+.mv-stepper-card.free-stepper {
+  grid-column: 1 / -1;
+  border-color: #86efac;
+  background: #ecfdf5;
 }
 
 .mv-count-box {
