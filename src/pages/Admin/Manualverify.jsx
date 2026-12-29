@@ -11,8 +11,9 @@ export default function Manualverify() {
   const [errorMsg, setErrorMsg] = useState("");
   const [isAdmin, setIsAdmin] = useState(false);
 
-  // Check-In Mode ('all' = Confirm All selected by default; 'custom' = Customize Entry panel)
+  // Check-In Mode ('all' = Confirm Entry default; 'custom' = Customize steppers)
   const [checkInMode, setCheckInMode] = useState("all");
+  const [armedConfirmAll, setArmedConfirmAll] = useState(false);
   const [enterAdults, setEnterAdults] = useState(0);
   const [enterPaidKids, setEnterPaidKids] = useState(0);
   const [enterFreeKids, setEnterFreeKids] = useState(0);
@@ -103,6 +104,12 @@ export default function Manualverify() {
     loadPass();
   }, [loadPass]);
 
+  useEffect(() => {
+    if (!armedConfirmAll) return undefined;
+    const timer = setTimeout(() => setArmedConfirmAll(false), 4000);
+    return () => clearTimeout(timer);
+  }, [armedConfirmAll]);
+
   const fireConfetti = () => {
     const colors = ["#f7d05b", "#c21d4b", "#10b981", "#ffffff", "#f59e0b"];
     for (let i = 0; i < 42; i++) {
@@ -185,6 +192,7 @@ export default function Manualverify() {
         setEnterFreeKids(updated.free_kids_remaining ?? 0);
         setWaveNote("");
         setCheckInMode("all");
+        setArmedConfirmAll(false);
         toast.success(res.data.message);
         fireConfetti();
       } else {
@@ -403,13 +411,14 @@ export default function Manualverify() {
               </strong>
             </p>
 
-            {/* Left: Customize Entry | Right: Confirm Entry (default) */}
+            {/* Left: Customize | Right: Confirm Entry (2nd tap prevents accidental confirm) */}
             <div className="mv-mode-switch" style={{ marginBottom: checkInMode === "custom" ? "14px" : "0" }}>
               <button
                 type="button"
                 className={`mv-mode-btn custom ${checkInMode === "custom" ? "active" : ""}`}
                 disabled={submittingWave}
                 onClick={() => {
+                  setArmedConfirmAll(false);
                   if (checkInMode === "custom") {
                     setCheckInMode("all");
                   } else {
@@ -420,19 +429,36 @@ export default function Manualverify() {
                   }
                 }}
               >
-                ✏️ Customize
+                {checkInMode === "custom" ? "✕ Close Customize" : "✏️ Customize"}
               </button>
               <button
                 type="button"
                 className={`mv-mode-btn ${checkInMode === "all" ? "active" : ""}`}
+                style={
+                  armedConfirmAll
+                    ? { background: "#d97706", borderColor: "#d97706", color: "#ffffff" }
+                    : undefined
+                }
                 disabled={submittingWave}
                 onClick={() => {
-                  setCheckInMode("all");
+                  if (checkInMode === "custom") {
+                    // Coming back from Customize only switches to Confirm mode — never submits accidentally
+                    setCheckInMode("all");
+                    setArmedConfirmAll(false);
+                    return;
+                  }
+                  if (!armedConfirmAll) {
+                    setArmedConfirmAll(true);
+                    return;
+                  }
+                  setArmedConfirmAll(false);
                   submitCheckIn("all");
                 }}
               >
                 {submittingWave && checkInMode === "all"
                   ? "Verifying..."
+                  : armedConfirmAll
+                  ? `⚠️ Tap Again to Confirm (${passData.total_remaining})`
                   : `✅ Confirm Entry (${passData.total_remaining})`}
               </button>
             </div>
