@@ -309,13 +309,15 @@ export default function Manualverify() {
               </div>
             </div>
 
-            {/* Booked vs Entered vs Remaining Split Cards */}
+            {/* Paid vs Entered vs Remaining + Separate Free Tickets Row */}
             <div className="mv-count-grid">
               <div className="mv-count-box">
-                <small>Total Booked</small>
-                <strong>{passData.total_headcount}</strong>
+                <small>Total Paid</small>
+                <strong>{paidTicketsCount}</strong>
                 <span>
-                  Paid: {paidTicketsCount} • Free: {freeTicketsCount}
+                  {isFreePassBooking
+                    ? "Free Pass (₹0)"
+                    : `${adultCount} Adult • ${paidKidsCount} Kids (4–11)`}
                 </span>
               </div>
               <div className="mv-count-box entered">
@@ -330,6 +332,16 @@ export default function Manualverify() {
                 <strong style={{ color: "#b45309" }}>{passData.total_remaining}</strong>
                 <span>
                   {passData.adults_remaining} Adult • {passData.kids_remaining} Kids
+                </span>
+              </div>
+              <div className="mv-count-box free-ticket-row">
+                <small>Free Tickets</small>
+                <strong style={{ color: "#15803d" }}>{freeTicketsCount}</strong>
+                <span>
+                  {isFreePassBooking
+                    ? `${adultCount} Adult • ${kidsCount} Kids (Free Pass ₹0)`
+                    : `${freeKidsCount} Below 4 Free`}{" "}
+                  • Total Booked: {passData.total_headcount}
                 </span>
               </div>
             </div>
@@ -408,22 +420,22 @@ export default function Manualverify() {
 
             <div className="mv-meta-grid">
               <div>
-                <small>Ticket Split</small>
-                <strong>
-                  Paid Tickets - {paidTicketsCount}, Free Tickets - {freeTicketsCount}
-                </strong>
-              </div>
-              <div>
-                <small>Total Passes</small>
-                <strong>Ticket - {passData.total_headcount}</strong>
-              </div>
-              <div>
                 <small>Event Date &amp; Time</small>
                 <strong>31 Dec 2026 • Evening Onwards</strong>
               </div>
               <div>
                 <small>Venue</small>
                 <strong>Party Hall, Madurai</strong>
+              </div>
+              <div>
+                <small>Paid Tickets</small>
+                <strong>Total Paid - {paidTicketsCount} (Total: {passData.total_headcount})</strong>
+              </div>
+              <div style={{ gridColumn: "1 / -1", borderTop: "1px dashed #d6c8b4", paddingTop: "8px" }}>
+                <small>Free Tickets</small>
+                <strong style={{ color: "#15803d" }}>
+                  Free Tickets - {freeTicketsCount} ({isFreePassBooking ? "Free Pass ₹0" : "Below 4 Free"})
+                </strong>
               </div>
             </div>
 

@@ -175,6 +175,11 @@
 
 .mv-count-box.entered { border-color: #86efac; background: #f0fdf4; }
 .mv-count-box.remaining { border-color: #fcd34d; background: #fffbeb; }
+.mv-count-box.free-ticket-row {
+  grid-column: 1 / -1;
+  border-color: #86efac;
+  background: #ecfdf5;
+}
 
 .mv-count-box small {
   display: block;
