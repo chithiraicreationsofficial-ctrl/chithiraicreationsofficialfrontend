@@ -234,6 +234,30 @@ export default function Manualverify() {
       ? "mv-status-cancelled"
       : "mv-status-booked";
 
+  const adultCount = Number(passData.adult_count || 0);
+  const kidsCount = Number(passData.kids_count || 0);
+  const paidKidsCount = Number(passData.paid_kids_count || 0);
+  const freeKidsCount =
+    passData.free_kids_count !== undefined && passData.free_kids_count !== null
+      ? Number(passData.free_kids_count)
+      : paidKidsCount === 0 && kidsCount > 0
+      ? kidsCount
+      : 0;
+  const kidsUnitPrice = Number(passData.kids_unit_price ?? 799);
+  const isFreePassBooking = Boolean(passData.is_free_pass);
+  const paidTicketsCount =
+    passData.paid_ticket_count !== undefined
+      ? Number(passData.paid_ticket_count)
+      : isFreePassBooking
+      ? 0
+      : adultCount + paidKidsCount;
+  const freeTicketsCount =
+    passData.free_ticket_count !== undefined
+      ? Number(passData.free_ticket_count)
+      : isFreePassBooking
+      ? Number(passData.total_headcount || adultCount + kidsCount)
+      : freeKidsCount;
+
   const statusLabel =
     passData.entry_status === "ATTENDED"
       ? "✅ ALL ENTERED"
@@ -259,6 +283,11 @@ export default function Manualverify() {
           <div className="mv-pass-top-bar">
             <div className="mv-booking-chip">{passData.booking_id}</div>
             <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+              {isFreePassBooking && (
+                <span className="mv-encrypted-tag" style={{ background: "#ecfdf5", color: "#047857", borderColor: "#6ee7b7" }}>
+                  🎁 Free Pass (₹0)
+                </span>
+              )}
               {decryptedFromToken && (
                 <span className="mv-encrypted-tag">🔐 Encrypted QR Verified</span>
               )}
@@ -286,7 +315,7 @@ export default function Manualverify() {
                 <small>Total Booked</small>
                 <strong>{passData.total_headcount}</strong>
                 <span>
-                  {passData.adult_count} Adult • {passData.kids_count} Kids
+                  Paid: {paidTicketsCount} • Free: {freeTicketsCount}
                 </span>
               </div>
               <div className="mv-count-box entered">
@@ -309,11 +338,79 @@ export default function Manualverify() {
               <div className="mv-progress-fill" style={{ width: `${enteredPct}%` }} />
             </div>
 
+            {/* Detailed Paid vs Free Tickets & Age Breakdown */}
+            <div
+              style={{
+                background: "#fffaf2",
+                border: "1.5px solid #eadfce",
+                borderRadius: "14px",
+                padding: "13px 15px",
+                marginBottom: "12px",
+              }}
+            >
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginBottom: "10px" }}>
+                <span
+                  style={{
+                    background: "#881337",
+                    color: "#ffffff",
+                    padding: "4px 11px",
+                    borderRadius: "999px",
+                    fontSize: "0.78rem",
+                    fontWeight: 800,
+                  }}
+                >
+                  Paid Tickets - {paidTicketsCount}
+                </span>
+                <span
+                  style={{
+                    background: "#dcfce7",
+                    color: "#166534",
+                    border: "1px solid #86efac",
+                    padding: "4px 11px",
+                    borderRadius: "999px",
+                    fontSize: "0.78rem",
+                    fontWeight: 800,
+                  }}
+                >
+                  Free Tickets - {freeTicketsCount}
+                </span>
+                <span
+                  style={{
+                    background: "#fef3c7",
+                    color: "#92400e",
+                    padding: "4px 11px",
+                    borderRadius: "999px",
+                    fontSize: "0.78rem",
+                    fontWeight: 800,
+                  }}
+                >
+                  Total Guests - {passData.total_headcount}
+                </span>
+              </div>
+
+              <div style={{ display: "flex", flexDirection: "column", gap: "4px", fontSize: "0.9rem", color: "#1e0a0e" }}>
+                <div>
+                  🧑 Adults (12+): <strong>{adultCount}</strong>
+                </div>
+                {paidKidsCount > 0 && (
+                  <div style={{ color: "#b45309" }}>
+                    🧒 Kids (4–11 @ ₹{isFreePassBooking ? 0 : kidsUnitPrice.toLocaleString("en-IN")}):{" "}
+                    <strong>{paidKidsCount}</strong>
+                  </div>
+                )}
+                {(freeKidsCount > 0 || kidsCount === 0) && (
+                  <div style={{ color: "#15803d" }}>
+                    👶 Below 4 Free: <strong>{freeKidsCount}</strong>
+                  </div>
+                )}
+              </div>
+            </div>
+
             <div className="mv-meta-grid">
               <div>
-                <small>Ticket Count</small>
+                <small>Ticket Split</small>
                 <strong>
-                  Adult - {passData.adult_count}, Kids - {passData.kids_count}
+                  Paid Tickets - {paidTicketsCount}, Free Tickets - {freeTicketsCount}
                 </strong>
               </div>
               <div>
