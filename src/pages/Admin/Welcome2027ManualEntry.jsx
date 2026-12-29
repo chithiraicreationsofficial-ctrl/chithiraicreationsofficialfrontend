@@ -72,6 +72,7 @@ export default function Welcome2027ManualEntry() {
     customUnitPrice: "",
     useCustomKidsRate: false,
     customKidsUnitPrice: "",
+    isFreePass: false,
     discountMode: "percent",
     discountPercent: "0",
     discountAmount: "0",
@@ -123,7 +124,31 @@ export default function Welcome2027ManualEntry() {
 
     const adultTier = getDefaultAdultTier(adults);
     const defaultRate = adultTier.rate;
-    const defaultKidsRate = paidKids > 0 ? DEFAULT_KIDS_4_11_PRICE : 0;
+
+    if (form.isFreePass) {
+      return {
+        adults,
+        paidKids,
+        freeKids,
+        kids,
+        totalHeadcount: adults + kids,
+        defaultRate: 0,
+        defaultKidsRate: 0,
+        effectiveRate: 0,
+        effectiveKidsRate: 0,
+        adultTierKey: "free_pass",
+        tierLabel: "Free Pass (₹0)",
+        adultSubtotal: 0,
+        kidsSubtotal: 0,
+        baseAmount: 0,
+        discPct: 0,
+        discAmt: 0,
+        taxableAmount: 0,
+        gstPct: 0,
+        gstAmount: 0,
+        totalAmount: 0,
+      };
+    }
 
     const usingCustomAdult =
       form.useCustomRate && form.customUnitPrice !== "" && adults > 0;
@@ -304,6 +329,33 @@ export default function Welcome2027ManualEntry() {
     }));
   };
 
+  const handleFreePassToggle = (checked) => {
+    setForm((prev) => {
+      if (checked) {
+        return {
+          ...prev,
+          isFreePass: true,
+          useCustomRate: false,
+          customUnitPrice: "",
+          useCustomKidsRate: false,
+          customKidsUnitPrice: "",
+          discountMode: "percent",
+          discountPercent: "0",
+          discountAmount: "0",
+          gstPercent: "0",
+          paymentMethod: "Complimentary",
+          paymentStatus: "PAID",
+        };
+      }
+      return {
+        ...prev,
+        isFreePass: false,
+        gstPercent: "18",
+        paymentMethod: prev.paymentMethod === "Complimentary" ? "Cash" : prev.paymentMethod,
+      };
+    });
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -344,8 +396,13 @@ export default function Welcome2027ManualEntry() {
         paidKidsCount: tierInfo.paidKids,
         freeKidsCount: tierInfo.freeKids,
         kidsCount: tierInfo.kids,
-        customUnitPrice: form.useCustomRate ? Number(form.customUnitPrice || 0) : null,
-        customKidsUnitPrice: form.useCustomKidsRate ? Number(form.customKidsUnitPrice || 0) : null,
+        customUnitPrice: form.isFreePass ? 0 : form.useCustomRate ? Number(form.customUnitPrice || 0) : null,
+        customKidsUnitPrice: form.isFreePass
+          ? 0
+          : form.useCustomKidsRate
+          ? Number(form.customKidsUnitPrice || 0)
+          : null,
+        isFreePass: form.isFreePass,
         discountMode: form.discountMode,
         discountPercent: tierInfo.discPct,
         discountAmount: tierInfo.discAmt,
@@ -697,6 +754,41 @@ export default function Welcome2027ManualEntry() {
             <FiPercent /> 3. Discount (% &amp; Amount), GST &amp; Payment
           </h3>
 
+          <label
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "12px",
+              padding: "12px 14px",
+              background: form.isFreePass ? "#ecfdf5" : "#f8fafc",
+              border: form.isFreePass ? "1.5px solid #10b981" : "1.5px solid #e2e8f0",
+              borderRadius: "10px",
+              marginBottom: "14px",
+              cursor: "pointer",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+              <input
+                type="checkbox"
+                checked={form.isFreePass}
+                onChange={(e) => handleFreePassToggle(e.target.checked)}
+                style={{ width: "17px", height: "17px", accentColor: "#059669", cursor: "pointer" }}
+              />
+              <div>
+                <strong style={{ fontSize: "0.9rem", color: form.isFreePass ? "#065f46" : "#0f172a" }}>
+                  🎁 Free Pass (All Values ₹0)
+                </strong>
+                <div style={{ fontSize: "0.76rem", color: form.isFreePass ? "#047857" : "#64748b" }}>
+                  Sets Adult, Kids, Discount, GST &amp; Final Payable to ₹0 and tracks separately from Paid Guest Entry stats
+                </div>
+              </div>
+            </div>
+            {form.isFreePass && (
+              <span className="w27-badge w27-badge-free">₹0 FREE PASS ACTIVE</span>
+            )}
+          </label>
+
           <div className="w27-form-row three">
             <div className="w27-field">
               <label>
@@ -708,7 +800,8 @@ export default function Welcome2027ManualEntry() {
                 inputMode="decimal"
                 className="w27-input"
                 placeholder="0"
-                value={form.discountPercent}
+                disabled={form.isFreePass}
+                value={form.isFreePass ? "0" : form.discountPercent}
                 onChange={(e) => handleDiscountPercentChange(e.target.value)}
               />
               <div className="w27-quick-chips">
@@ -717,6 +810,7 @@ export default function Welcome2027ManualEntry() {
                     key={p}
                     type="button"
                     className="w27-quick-chip"
+                    disabled={form.isFreePass}
                     onClick={() => handleDiscountPercentChange(String(p))}
                   >
                     {p}%
@@ -735,7 +829,8 @@ export default function Welcome2027ManualEntry() {
                 inputMode="decimal"
                 className="w27-input"
                 placeholder="0"
-                value={form.discountAmount}
+                disabled={form.isFreePass}
+                value={form.isFreePass ? "0" : form.discountAmount}
                 onChange={(e) => handleDiscountAmountChange(e.target.value)}
               />
             </div>
@@ -750,7 +845,8 @@ export default function Welcome2027ManualEntry() {
                 inputMode="decimal"
                 className="w27-input"
                 placeholder="18"
-                value={form.gstPercent}
+                disabled={form.isFreePass}
+                value={form.isFreePass ? "0" : form.gstPercent}
                 onChange={(e) =>
                   setForm({ ...form, gstPercent: e.target.value.replace(/[^0-9.]/g, "") })
                 }
@@ -761,6 +857,7 @@ export default function Welcome2027ManualEntry() {
                     key={g}
                     type="button"
                     className="w27-quick-chip"
+                    disabled={form.isFreePass}
                     onClick={() => setForm({ ...form, gstPercent: String(g) })}
                   >
                     {g === 0 ? "0% GST" : `${g}%`}
@@ -805,6 +902,7 @@ export default function Welcome2027ManualEntry() {
                 <span>Custom Adult Price (₹)</span>
                 <input
                   type="checkbox"
+                  disabled={form.isFreePass}
                   checked={form.useCustomRate}
                   onChange={(e) =>
                     updateCustomPricing({
@@ -819,8 +917,8 @@ export default function Welcome2027ManualEntry() {
                 min="0"
                 className="w27-input"
                 placeholder="Enter custom adult ticket price"
-                disabled={!form.useCustomRate}
-                value={form.useCustomRate ? form.customUnitPrice : tierInfo.defaultRate}
+                disabled={form.isFreePass || !form.useCustomRate}
+                value={form.isFreePass ? 0 : form.useCustomRate ? form.customUnitPrice : tierInfo.defaultRate}
                 onChange={(e) => updateCustomPricing({ customUnitPrice: e.target.value })}
               />
             </div>
@@ -830,6 +928,7 @@ export default function Welcome2027ManualEntry() {
                 <span>Custom Kids 4–11 Price (₹)</span>
                 <input
                   type="checkbox"
+                  disabled={form.isFreePass}
                   checked={form.useCustomKidsRate}
                   onChange={(e) =>
                     updateCustomPricing({
@@ -844,8 +943,14 @@ export default function Welcome2027ManualEntry() {
                 min="0"
                 className="w27-input"
                 placeholder="Enter custom kids (4–11) price"
-                disabled={!form.useCustomKidsRate}
-                value={form.useCustomKidsRate ? form.customKidsUnitPrice : DEFAULT_KIDS_4_11_PRICE}
+                disabled={form.isFreePass || !form.useCustomKidsRate}
+                value={
+                  form.isFreePass
+                    ? 0
+                    : form.useCustomKidsRate
+                    ? form.customKidsUnitPrice
+                    : DEFAULT_KIDS_4_11_PRICE
+                }
                 onChange={(e) => updateCustomPricing({ customKidsUnitPrice: e.target.value })}
               />
             </div>
@@ -989,7 +1094,10 @@ export default function Welcome2027ManualEntry() {
               </>
             ) : (
               <>
-                <FiSend /> Create Registration &amp; Generate QR ({formatINR(tierInfo.totalAmount)})
+                <FiSend />{" "}
+                {form.isFreePass
+                  ? "Create Free Pass & Generate QR (₹0)"
+                  : `Create Registration & Generate QR (${formatINR(tierInfo.totalAmount)})`}
               </>
             )}
           </button>

@@ -380,15 +380,10 @@ export default function Welcome2027Registrations() {
       {/* KPI Summary Strip */}
       <div className="w27-kpi-grid">
         <div className="w27-kpi-card">
-          <small>Total Bookings</small>
-          <strong>{stats.totalBookings || 0}</strong>
-          <div className="w27-kpi-sub">Showing: {filteredStats.totalBookings || 0} filtered</div>
-        </div>
-        <div className="w27-kpi-card">
-          <small>Total Guests</small>
-          <strong>{stats.totalHeadcount || 0}</strong>
+          <small>Total Tickets</small>
+          <strong>{stats.paidHeadcount || 0}</strong>
           <div className="w27-kpi-sub">
-            {stats.totalAdults || 0} Adults • {stats.totalPaidKids || 0} Kids (4–11) • {stats.totalFreeKids || 0} Below 4
+            {stats.paidBookings || 0} Bookings • {stats.paidAdults || 0}A / {stats.paidKids || 0}K (Filtered: {filteredStats.paidHeadcount || 0})
           </div>
         </div>
         <div className="w27-kpi-card">
@@ -399,16 +394,20 @@ export default function Welcome2027Registrations() {
           </div>
         </div>
         <div className="w27-kpi-card">
-          <small>QR Emails Sent</small>
+          <small>Guests Entered</small>
           <strong>
-            {stats.emailSentCount || 0} / {stats.totalBookings || 0}
+            {stats.paidGuestsEntered || 0} / {stats.paidHeadcount || 0}
           </strong>
-          <div className="w27-kpi-sub">booking_id=readyahmamae202701...</div>
+          <div className="w27-kpi-sub">
+            Excl. Free Pass • Full: {stats.paidAttendedCount || 0}
+          </div>
         </div>
         <div className="w27-kpi-card">
-          <small>Checked-In Passes</small>
-          <strong>{stats.attendedCount || 0}</strong>
-          <div className="w27-kpi-sub">{stats.paidCount || 0} Paid Bookings</div>
+          <small>Free Passes</small>
+          <strong style={{ color: "#047857" }}>{stats.freePassHeadcount || 0}</strong>
+          <div className="w27-kpi-sub">
+            {stats.freePassBookings || 0} Passes • Entered: {stats.freePassEntered || 0} / {stats.freePassHeadcount || 0}
+          </div>
         </div>
       </div>
 
@@ -482,6 +481,7 @@ export default function Welcome2027Registrations() {
               <option value="group20">Group 20+ (₹1,700)</option>
               <option value="kids_799">Kids 4–11 (₹799)</option>
               <option value="kids_free">Kids Below 4 (Free)</option>
+              <option value="free_pass">Free Pass (₹0)</option>
               <option value="custom">Custom Rate</option>
             </select>
           </div>
@@ -645,10 +645,12 @@ export default function Welcome2027Registrations() {
                       <div style={{ display: "flex", flexDirection: "column", gap: "5px", alignItems: "flex-start" }}>
                         <span
                           className={`w27-badge ${
-                            row.payment_status === "PAID" ? "w27-badge-free" : "w27-badge-gold"
+                            row.is_free_pass || row.payment_status === "PAID"
+                              ? "w27-badge-free"
+                              : "w27-badge-gold"
                           }`}
                         >
-                          {row.payment_method} • {row.payment_status}
+                          {row.is_free_pass ? "🎁 FREE PASS (₹0)" : `${row.payment_method} • ${row.payment_status}`}
                         </span>
                         <span
                           className={`w27-badge ${

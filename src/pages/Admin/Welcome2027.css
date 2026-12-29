@@ -474,9 +474,13 @@
 /* Records KPI Strip & Filters */
 .w27-kpi-grid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 14px;
   margin-bottom: 20px;
+}
+
+.w27-dash-metrics-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
 }
 
 .w27-kpi-card {
@@ -766,7 +770,10 @@
     grid-column: span 1;
   }
   .w27-kpi-grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .w27-dash-metrics-4 {
+    grid-template-columns: repeat(2, 1fr) !important;
   }
 }
 
@@ -786,8 +793,9 @@
   .w27-form-row,
   .w27-form-row.three,
   .w27-filters-grid,
-  .w27-kpi-grid {
-    grid-template-columns: 1fr;
+  .w27-kpi-grid,
+  .w27-dash-metrics-4 {
+    grid-template-columns: 1fr !important;
   }
   .w27-pricing-strip {
     grid-template-columns: 1fr;

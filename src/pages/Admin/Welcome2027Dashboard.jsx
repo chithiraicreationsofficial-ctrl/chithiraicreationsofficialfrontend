@@ -4,10 +4,9 @@ import { toast } from "react-hot-toast";
 import {
   FiArrowRight,
   FiCheckCircle,
-  FiClock,
   FiCreditCard,
   FiDollarSign,
-  FiMail,
+  FiGift,
   FiPercent,
   FiPlus,
   FiRefreshCw,
@@ -25,6 +24,20 @@ export default function Welcome2027Dashboard() {
   const [registrations, setRegistrations] = useState([]);
   const [stats, setStats] = useState({
     totalBookings: 0,
+    paidBookings: 0,
+    paidHeadcount: 0,
+    paidAdults: 0,
+    paidKids: 0,
+    paidGuestsEntered: 0,
+    paidGuestsRemaining: 0,
+    paidAttendedCount: 0,
+    paidPartialCount: 0,
+    freePassBookings: 0,
+    freePassHeadcount: 0,
+    freePassAdults: 0,
+    freePassKids: 0,
+    freePassEntered: 0,
+    freePassRemaining: 0,
     totalAdults: 0,
     totalKids: 0,
     totalHeadcount: 0,
@@ -32,9 +45,7 @@ export default function Welcome2027Dashboard() {
     totalDiscount: 0,
     totalGst: 0,
     totalRevenue: 0,
-    paidCount: 0,
     attendedCount: 0,
-    emailSentCount: 0,
   });
   const [loading, setLoading] = useState(true);
 
@@ -61,33 +72,32 @@ export default function Welcome2027Dashboard() {
   }, [fetchAnalytics]);
 
   const analytics = useMemo(() => {
-    const total = registrations.length;
-    const pendingPay = registrations.filter(
-      (r) => String(r.payment_status).toUpperCase() !== "PAID"
-    ).length;
+    const paidRows = registrations.filter((r) => !r.is_free_pass);
+    const total = paidRows.length;
 
-    const standardCount = registrations.filter((r) =>
+    const standardCount = paidRows.filter((r) =>
       String(r.pricing_tier).startsWith("Individual")
     ).length;
-    const group10Count = registrations.filter((r) =>
+    const group10Count = paidRows.filter((r) =>
       String(r.pricing_tier).startsWith("Group 10+")
     ).length;
-    const group20Count = registrations.filter((r) =>
+    const group20Count = paidRows.filter((r) =>
       String(r.pricing_tier).startsWith("Group 20+")
     ).length;
-    const kidsOnlyCount = registrations.filter((r) =>
+    const kidsOnlyCount = paidRows.filter((r) =>
       String(r.pricing_tier).startsWith("Kids")
     ).length;
-    const customCount = registrations.filter((r) =>
+    const customCount = paidRows.filter((r) =>
       String(r.pricing_tier).startsWith("Custom")
     ).length;
+    const freePassBookingsCount = registrations.filter((r) => r.is_free_pass).length;
 
     const pct = (n) => (total > 0 ? Math.round((n / total) * 100) : 0);
 
     // Payment method breakdown
     const methodMap = new Map();
     registrations.forEach((r) => {
-      const m = r.payment_method || "Cash";
+      const m = r.is_free_pass ? "Free Pass" : r.payment_method || "Cash";
       const cur = methodMap.get(m) || { method: m, count: 0, amount: 0 };
       cur.count += 1;
       cur.amount += Number(r.total_amount || 0);
@@ -95,32 +105,38 @@ export default function Welcome2027Dashboard() {
     });
     const methodBreakdown = Array.from(methodMap.values()).sort((a, b) => b.count - a.count);
 
-    // Guest category counts
-    const adultOnly = registrations.filter((r) => r.guest_type === "Adult").length;
-    const adultKids = registrations.filter((r) => r.guest_type === "Adult & Kids").length;
-    const kidsOnly = registrations.filter((r) => r.guest_type === "Kids").length;
+    // Guest category counts (paid tickets)
+    const adultOnly = paidRows.filter((r) => r.guest_type === "Adult").length;
+    const adultKids = paidRows.filter((r) => r.guest_type === "Adult & Kids").length;
+    const kidsOnly = paidRows.filter((r) => r.guest_type === "Kids").length;
 
-    const emailSentPct = pct(stats.emailSentCount || 0);
-    const emailPendingPct = total > 0 ? 100 - emailSentPct : 0;
+    const paidEntryPct =
+      (stats.paidHeadcount || 0) > 0
+        ? Math.round(((stats.paidGuestsEntered || 0) / stats.paidHeadcount) * 100)
+        : 0;
+    const freePassEntryPct =
+      (stats.freePassHeadcount || 0) > 0
+        ? Math.round(((stats.freePassEntered || 0) / stats.freePassHeadcount) * 100)
+        : 0;
 
     return {
       total,
-      pendingPay,
       standardCount,
       group10Count,
       group20Count,
       kidsOnlyCount,
       customCount,
+      freePassBookingsCount,
       pct,
       methodBreakdown,
       adultOnly,
       adultKids,
       kidsOnly,
-      emailSentPct,
-      emailPendingPct,
+      paidEntryPct,
+      freePassEntryPct,
       recentBookings: registrations.slice(0, 6),
     };
-  }, [registrations, stats.emailSentCount]);
+  }, [registrations, stats.paidHeadcount, stats.paidGuestsEntered, stats.freePassHeadcount, stats.freePassEntered]);
 
   return (
     <div className="diwali-dashboard-wrapper">
@@ -158,8 +174,8 @@ export default function Welcome2027Dashboard() {
         </div>
       </div>
 
-      {/* 5 Key Metric Cards */}
-      <div className="dash-metrics-grid">
+      {/* 4 Key Metric Cards */}
+      <div className="dash-metrics-grid w27-dash-metrics-4">
         <div className="metric-box revenue-box" style={{ padding: "16px 14px", gap: "12px" }}>
           <div className="metric-icon-circle revenue-circle" style={{ width: "42px", height: "42px", fontSize: "1.2rem" }}>
             <FiDollarSign />
@@ -169,7 +185,9 @@ export default function Welcome2027Dashboard() {
             <span className="metric-value" style={{ fontSize: "1.35rem" }}>
               {formatINR(stats.totalRevenue)}
             </span>
-            <span className="metric-note">GST: {formatINR(stats.totalGst)}</span>
+            <span className="metric-note">
+              GST: {formatINR(stats.totalGst)} • Disc: {formatINR(stats.totalDiscount)}
+            </span>
           </div>
         </div>
 
@@ -178,39 +196,13 @@ export default function Welcome2027Dashboard() {
             <FiUsers />
           </div>
           <div className="metric-text-wrap" style={{ minWidth: 0 }}>
-            <span className="metric-label">Total Bookings</span>
+            <span className="metric-label">Total Tickets</span>
             <span className="metric-value" style={{ fontSize: "1.35rem" }}>
-              {stats.totalBookings || 0}
+              {stats.paidHeadcount || 0}
             </span>
             <span className="metric-note">
-              {stats.totalAdults || 0} Adults • {stats.totalKids || 0} Kids Free
+              {stats.paidBookings || 0} Bookings • {stats.paidAdults || 0} Adults • {stats.paidKids || 0} Kids
             </span>
-          </div>
-        </div>
-
-        <div className="metric-box verified-box" style={{ padding: "16px 14px", gap: "12px" }}>
-          <div className="metric-icon-circle verified-circle" style={{ width: "42px", height: "42px", fontSize: "1.2rem" }}>
-            <FiMail />
-          </div>
-          <div className="metric-text-wrap" style={{ minWidth: 0 }}>
-            <span className="metric-label">QR Emails Sent</span>
-            <span className="metric-value" style={{ fontSize: "1.35rem" }}>
-              {stats.emailSentCount || 0}
-            </span>
-            <span className="metric-note">readyahmamae202701 Series</span>
-          </div>
-        </div>
-
-        <div className="metric-box pending-box" style={{ padding: "16px 14px", gap: "12px" }}>
-          <div className="metric-icon-circle pending-circle" style={{ width: "42px", height: "42px", fontSize: "1.2rem" }}>
-            <FiClock />
-          </div>
-          <div className="metric-text-wrap" style={{ minWidth: 0 }}>
-            <span className="metric-label">Paid / Pending</span>
-            <span className="metric-value" style={{ fontSize: "1.35rem" }}>
-              {stats.paidCount || 0} / {analytics.pendingPay}
-            </span>
-            <span className="metric-note">Discounts: {formatINR(stats.totalDiscount)}</span>
           </div>
         </div>
 
@@ -221,10 +213,25 @@ export default function Welcome2027Dashboard() {
           <div className="metric-text-wrap" style={{ minWidth: 0 }}>
             <span className="metric-label">Guests Entered</span>
             <span className="metric-value" style={{ fontSize: "1.35rem" }}>
-              {stats.totalGuestsEntered || 0} / {stats.totalHeadcount || 0}
+              {stats.paidGuestsEntered || 0} / {stats.paidHeadcount || 0}
             </span>
             <span className="metric-note">
-              Partial: {stats.partialCount || 0} • Full: {stats.attendedCount || 0}
+              Excl. Free Pass • Partial: {stats.paidPartialCount || 0} • Full: {stats.paidAttendedCount || 0}
+            </span>
+          </div>
+        </div>
+
+        <div className="metric-box verified-box" style={{ padding: "16px 14px", gap: "12px" }}>
+          <div className="metric-icon-circle verified-circle" style={{ width: "42px", height: "42px", fontSize: "1.2rem" }}>
+            <FiGift />
+          </div>
+          <div className="metric-text-wrap" style={{ minWidth: 0 }}>
+            <span className="metric-label">Free Passes</span>
+            <span className="metric-value" style={{ fontSize: "1.35rem" }}>
+              {stats.freePassHeadcount || 0}
+            </span>
+            <span className="metric-note">
+              {stats.freePassBookings || 0} Free Passes • Entered: {stats.freePassEntered || 0} / {stats.freePassHeadcount || 0}
             </span>
           </div>
         </div>
@@ -236,7 +243,7 @@ export default function Welcome2027Dashboard() {
         <div className="chart-card">
           <div className="chart-card-header">
             <h4>🎟️ Pricing Tiers &amp; Group Distribution</h4>
-            <span className="chart-badge">Total Bookings: {analytics.total}</span>
+            <span className="chart-badge">Total Tickets: {stats.paidHeadcount || 0}</span>
           </div>
           <div className="chart-card-body">
             <div className="category-bars-container">
@@ -305,47 +312,49 @@ export default function Welcome2027Dashboard() {
               <div className="meta-stat-pill">
                 <span className="meta-bullet blue-bullet" />
                 <span>
-                  Below 4: Free ({stats.totalFreeKids || 0}) • Age 4–11: ₹799 ({stats.totalPaidKids || 0})
+                  Below 4: Free ({stats.paidBelow4Kids || 0}) • Age 4–11: ₹799 ({stats.paidKids4To11 || 0}) • Free Passes: {analytics.freePassBookingsCount}
                 </span>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Chart 2: Booking ID & QR Email Dispatch */}
+        {/* Chart 2: Free Pass & Gate Entry Separation */}
         <div className="chart-card">
           <div className="chart-card-header">
-            <h4>📲 Booking ID &amp; QR Email Dispatch</h4>
-            <span className="chart-badge">{analytics.emailSentPct}% Emailed</span>
+            <h4>🎁 Free Pass &amp; Guest Entry Statistics</h4>
+            <span className="chart-badge">Separate Counts</span>
           </div>
           <div className="chart-card-body">
             <div className="verification-meter-box">
               <div className="meter-visual-bar">
                 <div
                   className="meter-segment verified-segment"
-                  style={{ width: `${analytics.emailSentPct}%` }}
-                  title={`Emails Sent: ${stats.emailSentCount}`}
+                  style={{ width: `${analytics.paidEntryPct}%` }}
+                  title={`Paid Guests Entered: ${stats.paidGuestsEntered || 0} / ${stats.paidHeadcount || 0}`}
                 />
                 <div
                   className="meter-segment pending-segment"
-                  style={{ width: `${analytics.emailPendingPct}%` }}
-                  title={`Pending / Not Sent: ${analytics.total - (stats.emailSentCount || 0)}`}
+                  style={{ width: `${Math.max(0, 100 - analytics.paidEntryPct)}%` }}
+                  title={`Paid Remaining: ${stats.paidGuestsRemaining || 0}`}
                 />
               </div>
               <div className="meter-legend-row mt-3">
                 <div className="legend-item">
                   <span className="legend-indicator verified-ind" />
                   <div>
-                    <span className="legend-title">QR Emailed</span>
-                    <strong className="legend-val">{stats.emailSentCount || 0}</strong>
+                    <span className="legend-title">Paid Guests Entered</span>
+                    <strong className="legend-val">
+                      {stats.paidGuestsEntered || 0} / {stats.paidHeadcount || 0}
+                    </strong>
                   </div>
                 </div>
                 <div className="legend-item">
-                  <span className="legend-indicator pending-ind" />
+                  <span className="legend-indicator pending-ind" style={{ background: "#059669" }} />
                   <div>
-                    <span className="legend-title">Pending / Local</span>
+                    <span className="legend-title">Free Pass Count ({stats.freePassBookings || 0} Passes)</span>
                     <strong className="legend-val">
-                      {Math.max(0, analytics.total - (stats.emailSentCount || 0))}
+                      {stats.freePassEntered || 0} / {stats.freePassHeadcount || 0} Entered
                     </strong>
                   </div>
                 </div>
@@ -353,10 +362,12 @@ export default function Welcome2027Dashboard() {
             </div>
 
             <div className="token-series-info-card mt-3">
-              <span className="series-prefix-label">Encrypted QR Pass Format</span>
-              <code className="series-code">readyahmamae202701001 → ?a=&lt;AES-encrypted&gt;</code>
+              <span className="series-prefix-label">Free Pass Policy Telemetry</span>
+              <code className="series-code">
+                Free Pass: {stats.freePassAdults || 0} Adults • {stats.freePassKids || 0} Kids (₹0)
+              </code>
               <p className="series-note mb-0">
-                Scannable QR codes link to <code>/readyamamaey?a=...</code> (decrypted securely) and support batch group check-ins.
+                Free pass guests are counted separately and excluded from regular Paid Tickets &amp; Guest Entry totals.
               </p>
             </div>
           </div>
@@ -437,7 +448,9 @@ export default function Welcome2027Dashboard() {
                 <span className="sweet-chip-count" style={{ color: "#be123c" }}>
                   {formatINR(stats.totalRevenue)}
                 </span>
-                <span className="sweet-chip-cat">{stats.totalHeadcount || 0} Total Passes</span>
+                <span className="sweet-chip-cat">
+                  {stats.paidHeadcount || 0} Paid Tickets (+{stats.freePassHeadcount || 0} Free)
+                </span>
               </div>
             </div>
           </div>
@@ -449,7 +462,7 @@ export default function Welcome2027Dashboard() {
         <div className="chart-card-header">
           <h4>🚪 Live Gate Entry Details (Split &amp; Batch Check-Ins)</h4>
           <span className="chart-badge">
-            Entered: {stats.totalGuestsEntered || 0} / Remaining: {stats.totalGuestsRemaining ?? stats.totalHeadcount ?? 0}
+            Guest Entry: {stats.paidGuestsEntered || 0} / {stats.paidHeadcount || 0} • Free Pass: {stats.freePassEntered || 0} / {stats.freePassHeadcount || 0}
           </span>
         </div>
         <div className="chart-card-body" style={{ padding: 0 }}>
@@ -477,7 +490,7 @@ export default function Welcome2027Dashboard() {
                       </td>
                       <td style={{ padding: "11px 14px", fontSize: "0.84rem" }}>
                         <span className="chart-badge" style={{ background: "#ecfdf5", color: "#065f46" }}>
-                          Wave #{w.batch}: +{w.adults} Adult, +{w.kids} Kid ({w.total})
+                          Wave #{w.batch}: +{w.adults} Adult, +{w.kids} Kid ({w.total}){w.is_free_pass ? " • Free Pass" : ""}
                         </span>
                         {w.note && <div style={{ fontSize: "0.75rem", color: "#475569", marginTop: "3px" }}>{w.note}</div>}
                       </td>
