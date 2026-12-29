@@ -5,7 +5,7 @@
   min-height: 100vh;
   background: radial-gradient(circle at top center, #5e0d1c 0%, #2b060b 55%, #160205 100%);
   color: #ffffff;
-  padding: 28px 14px 48px;
+  padding: 16px 12px 40px;
   font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
@@ -91,15 +91,23 @@
   border-bottom: 2px dashed #f7d05b;
 }
 
-.mv-booking-chip {
+.mv-booking-chip-inline {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-weight: 900;
-  font-size: 0.96rem;
-  color: #fde68a;
-  background: rgba(247, 208, 91, 0.14);
-  border: 1px solid rgba(247, 208, 91, 0.5);
-  padding: 5px 12px;
+  font-size: 0.78rem;
+  color: #29060a;
+  background: #fef3c7;
+  border: 1px solid #f59e0b;
+  padding: 4px 10px;
   border-radius: 8px;
+  white-space: nowrap;
+}
+
+.mv-booked-on {
+  font-size: 0.76rem;
+  color: #7c4d55;
+  font-weight: 600;
+  margin-top: 4px;
 }
 
 .mv-status-pill {
@@ -117,31 +125,44 @@
 .mv-status-cancelled { background: #ffe4e6; color: #9f1239; }
 
 .mv-pass-body {
-  padding: 22px;
+  padding: 16px 18px 18px;
 }
 
 .mv-guest-hero {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 14px;
-  padding-bottom: 16px;
+  align-items: flex-start;
+  gap: 10px;
+  padding-bottom: 12px;
   border-bottom: 1px solid #eadfce;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
+}
+
+.mv-guest-left {
+  flex: 1;
+  min-width: 0;
+}
+
+.mv-guest-right {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
 }
 
 .mv-guest-hero h2 {
-  margin: 0 0 4px;
-  font-size: 1.45rem;
+  margin: 0 0 3px;
+  font-size: 1.28rem;
   font-weight: 900;
   color: #29060a;
 }
 
 .mv-guest-sub {
-  font-size: 0.86rem;
+  font-size: 0.82rem;
   color: #5c3a40;
   font-weight: 600;
+  word-break: break-word;
 }
 
 .mv-encrypted-tag {

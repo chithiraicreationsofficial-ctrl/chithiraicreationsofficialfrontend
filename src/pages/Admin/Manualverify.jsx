@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { adminAPI, welcome2027API } from "../../services/apiService";
 import { downloadWelcome2027TicketPdf } from "../../utils/welcome2027TicketPdf";
-import bullPointingImg from "../../assets/bull_3_pointing.png";
 import "./Manualverify.css";
 
 export default function Manualverify() {
@@ -302,44 +301,30 @@ export default function Manualverify() {
   return (
     <div className="mv-wrapper">
       <div className="mv-container">
-        {/* Top Maroon-Gold Brand Banner with Bull */}
-        <div className="mv-brand-banner">
-          <div className="mv-brand-left">
-            <div className="mv-eyebrow">CHITHIRAI CREATIONS • GATE VERIFICATION</div>
-            <h1>READY ah maame – Welcome 2027</h1>
-            <p>100% Non-Alcoholic New Year Vibe Party • 31 Dec 2026 • Party Hall, Madurai</p>
-          </div>
-          <img src={bullPointingImg} alt="Ready Ah Maame Bull" className="mv-bull-thumb" />
-        </div>
-
         {/* Decrypted VIP Pass Card */}
         <div className="mv-pass-card">
-          <div className="mv-pass-top-bar">
-            <div className="mv-booking-chip">{passData.booking_id}</div>
-            <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-              {isFreePassBooking && (
-                <span className="mv-encrypted-tag" style={{ background: "#ecfdf5", color: "#047857", borderColor: "#6ee7b7" }}>
-                  🎁 Free Pass (₹0)
-                </span>
-              )}
-              {decryptedFromToken && (
-                <span className="mv-encrypted-tag">🔐 Encrypted QR Verified</span>
-              )}
-              <span className={`mv-status-pill ${statusClass}`}>{statusLabel}</span>
-            </div>
-          </div>
-
           <div className="mv-pass-body">
             <div className="mv-guest-hero">
-              <div>
+              <div className="mv-guest-left">
                 <h2>{passData.name}</h2>
                 <div className="mv-guest-sub">
-                  📞 {passData.phone} &nbsp;•&nbsp; ✉️ {passData.email || "No email"}
+                  📞 {passData.phone} • ✉️ {passData.email || "No email"}
+                </div>
+                <div className="mv-booked-on">
+                  Booked On: {formatDate(passData.created_at)}
                 </div>
               </div>
-              <div style={{ textAlign: "right", fontSize: "0.8rem", color: "#6b4b50" }}>
-                <strong>Booked On</strong>
-                <div>{formatDate(passData.created_at)}</div>
+              <div className="mv-guest-right">
+                <div className="mv-booking-chip-inline">{passData.booking_id}</div>
+                <span className={`mv-status-pill ${statusClass}`}>{statusLabel}</span>
+                {isFreePassBooking && (
+                  <span
+                    className="mv-encrypted-tag"
+                    style={{ background: "#fee2e2", color: "#b91c1c", borderColor: "#fca5a5" }}
+                  >
+                    🎁 Free Pass (₹0)
+                  </span>
+                )}
               </div>
             </div>
 
@@ -453,29 +438,6 @@ export default function Manualverify() {
                     👶 Below 4 Free: <strong>{freeKidsCount}</strong>
                   </div>
                 )}
-              </div>
-            </div>
-
-            <div className="mv-meta-grid">
-              <div>
-                <small>Event Date &amp; Time</small>
-                <strong>31 Dec 2026 • Evening Onwards</strong>
-              </div>
-              <div>
-                <small>Venue</small>
-                <strong>Party Hall, Madurai</strong>
-              </div>
-              <div>
-                <small>Paid Tickets</small>
-                <strong style={{ color: "#15803d" }}>
-                  Total Paid - {paidTicketsCount} (Total: {passData.total_headcount})
-                </strong>
-              </div>
-              <div style={{ gridColumn: "1 / -1", borderTop: "1px dashed #d6c8b4", paddingTop: "8px" }}>
-                <small>Free Tickets</small>
-                <strong style={{ color: "#dc2626" }}>
-                  Free Tickets - {freeTicketsCount} ({isFreePassBooking ? "Free Pass ₹0" : "Below 4 Free"})
-                </strong>
               </div>
             </div>
 
