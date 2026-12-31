@@ -1,61 +1,74 @@
 import "./App.css";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
-import Landing from "./pages/Landing";
-import AboutPage from "./pages/AboutPage";
-import EventsPage from "./pages/EventsPage";
-import AdminLogin from "./pages/Admin/AdminLogin";
-import AdminLayout from "./pages/Admin/AdminLayout";
-import AdminRoute from "./pages/Admin/AdminRoute";
-import Dashboard from "./pages/Admin/Dashboard";
-import AllTickets from "./pages/Admin/AllTickets";
-import TicketVerification from "./pages/Admin/TicketVerification";
-import AdminProfile from "./pages/Admin/ChangePassword";
-import ManualTicketEntry from "./pages/Admin/ManualTicketEntry";
-import AdminManagement from "./pages/Admin/AdminManagement";
-import AdminSponsorshipManagement from "./pages/Admin/AdminSponsorshipManagement";
-import Payments from "./pages/Admin/Payments";
-import Analytics from "./pages/Admin/Analytics";
-import Manualverify from "./pages/Admin/Manualverify";
-import DiwaliRegistrations from "./pages/Admin/DiwaliRegistrations";
-import DiwaliDashboard from "./pages/Admin/DiwaliDashboard";
-import InquiryList from "./pages/Admin/InquiryList";
-import ScoreCard from "./pages/Admin/ScoreCard";
-import Welcome2027ManualEntry from "./pages/Admin/Welcome2027ManualEntry";
-import Welcome2027Registrations from "./pages/Admin/Welcome2027Registrations";
-import Welcome2027Dashboard from "./pages/Admin/Welcome2027Dashboard";
+import React, { Suspense, lazy } from "react";
+import { BrowserRouter, Route, Routes, Navigate } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 import { Toaster } from "react-hot-toast";
-import { Navigate } from "react-router-dom";
 
-// Event Super Admin Portal Imports
-import EventAdminLogin from "./pages/EventAdmin/EventAdminLogin";
-import EventAdminLayout from "./pages/EventAdmin/EventAdminLayout";
-import EventAdminDashboard from "./pages/EventAdmin/EventAdminDashboard";
-import EventAdminEvents from "./pages/EventAdmin/EventAdminEvents";
-import EventAdminBudgets from "./pages/EventAdmin/EventAdminBudgets";
-import EventAdminSponsorships from "./pages/EventAdmin/EventAdminSponsorships";
-import EventAdminContributions from "./pages/EventAdmin/EventAdminContributions";
-import EventAdminExpenses from "./pages/EventAdmin/EventAdminExpenses";
-import EventAdminReimbursements from "./pages/EventAdmin/EventAdminReimbursements";
-import EventAdminPartners from "./pages/EventAdmin/EventAdminPartners";
-import EventAdminBrandDirectory from "./pages/EventAdmin/EventAdminBrandDirectory";
-import EventAdminTransactions from "./pages/EventAdmin/EventAdminTransactions";
-import EventAdminAuditLogs from "./pages/EventAdmin/EventAdminAuditLogs";
-import EventAdminReports from "./pages/EventAdmin/EventAdminReports";
-import EventAdminEmergencyFunds from "./pages/EventAdmin/EventAdminEmergencyFunds";
+const Landing = lazy(() => import("./pages/Landing"));
+const AboutPage = lazy(() => import("./pages/AboutPage"));
+const EventsPage = lazy(() => import("./pages/EventsPage"));
+const AdminLogin = lazy(() => import("./pages/Admin/AdminLogin"));
+const AdminLayout = lazy(() => import("./pages/Admin/AdminLayout"));
+const AdminRoute = lazy(() => import("./pages/Admin/AdminRoute"));
+const AllTickets = lazy(() => import("./pages/Admin/AllTickets"));
+const TicketVerification = lazy(() => import("./pages/Admin/TicketVerification"));
+const AdminProfile = lazy(() => import("./pages/Admin/ChangePassword"));
+const ManualTicketEntry = lazy(() => import("./pages/Admin/ManualTicketEntry"));
+const AdminManagement = lazy(() => import("./pages/Admin/AdminManagement"));
+const AdminSponsorshipManagement = lazy(() => import("./pages/Admin/AdminSponsorshipManagement"));
+const Payments = lazy(() => import("./pages/Admin/Payments"));
+const Manualverify = lazy(() => import("./pages/Admin/Manualverify"));
+const InquiryList = lazy(() => import("./pages/Admin/InquiryList"));
+const Welcome2027ManualEntry = lazy(() => import("./pages/Admin/Welcome2027ManualEntry"));
+const Welcome2027Registrations = lazy(() => import("./pages/Admin/Welcome2027Registrations"));
+const Welcome2027Dashboard = lazy(() => import("./pages/Admin/Welcome2027Dashboard"));
 
-// Event Partner Portal Imports
-import EventPartnerLogin from "./pages/EventPartner/EventPartnerLogin";
-import EventPartnerLayout from "./pages/EventPartner/EventPartnerLayout";
-import EventPartnerDashboard from "./pages/EventPartner/EventPartnerDashboard";
-import EventPartnerEvents from "./pages/EventPartner/EventPartnerEvents";
-import EventPartnerBudgets from "./pages/EventPartner/EventPartnerBudgets";
-import EventPartnerBrandDirectory from "./pages/EventPartner/EventPartnerBrandDirectory";
-import EventPartnerSponsorships from "./pages/EventPartner/EventPartnerSponsorships";
-import EventPartnerContributions from "./pages/EventPartner/EventPartnerContributions";
-import EventPartnerExpenses from "./pages/EventPartner/EventPartnerExpenses";
-import EventPartnerReimbursements from "./pages/EventPartner/EventPartnerReimbursements";
-import EventPartnerEmergencyFunds from "./pages/EventPartner/EventPartnerEmergencyFunds";
+// Event Super Admin Portal Lazy Imports
+const EventAdminLogin = lazy(() => import("./pages/EventAdmin/EventAdminLogin"));
+const EventAdminLayout = lazy(() => import("./pages/EventAdmin/EventAdminLayout"));
+const EventAdminDashboard = lazy(() => import("./pages/EventAdmin/EventAdminDashboard"));
+const EventAdminEvents = lazy(() => import("./pages/EventAdmin/EventAdminEvents"));
+const EventAdminBudgets = lazy(() => import("./pages/EventAdmin/EventAdminBudgets"));
+const EventAdminSponsorships = lazy(() => import("./pages/EventAdmin/EventAdminSponsorships"));
+const EventAdminContributions = lazy(() => import("./pages/EventAdmin/EventAdminContributions"));
+const EventAdminExpenses = lazy(() => import("./pages/EventAdmin/EventAdminExpenses"));
+const EventAdminReimbursements = lazy(() => import("./pages/EventAdmin/EventAdminReimbursements"));
+const EventAdminPartners = lazy(() => import("./pages/EventAdmin/EventAdminPartners"));
+const EventAdminBrandDirectory = lazy(() => import("./pages/EventAdmin/EventAdminBrandDirectory"));
+const EventAdminTransactions = lazy(() => import("./pages/EventAdmin/EventAdminTransactions"));
+const EventAdminAuditLogs = lazy(() => import("./pages/EventAdmin/EventAdminAuditLogs"));
+const EventAdminReports = lazy(() => import("./pages/EventAdmin/EventAdminReports"));
+const EventAdminEmergencyFunds = lazy(() => import("./pages/EventAdmin/EventAdminEmergencyFunds"));
+
+// Event Partner Portal Lazy Imports
+const EventPartnerLogin = lazy(() => import("./pages/EventPartner/EventPartnerLogin"));
+const EventPartnerLayout = lazy(() => import("./pages/EventPartner/EventPartnerLayout"));
+const EventPartnerDashboard = lazy(() => import("./pages/EventPartner/EventPartnerDashboard"));
+const EventPartnerEvents = lazy(() => import("./pages/EventPartner/EventPartnerEvents"));
+const EventPartnerBudgets = lazy(() => import("./pages/EventPartner/EventPartnerBudgets"));
+const EventPartnerBrandDirectory = lazy(() => import("./pages/EventPartner/EventPartnerBrandDirectory"));
+const EventPartnerSponsorships = lazy(() => import("./pages/EventPartner/EventPartnerSponsorships"));
+const EventPartnerContributions = lazy(() => import("./pages/EventPartner/EventPartnerContributions"));
+const EventPartnerExpenses = lazy(() => import("./pages/EventPartner/EventPartnerExpenses"));
+const EventPartnerReimbursements = lazy(() => import("./pages/EventPartner/EventPartnerReimbursements"));
+const EventPartnerEmergencyFunds = lazy(() => import("./pages/EventPartner/EventPartnerEmergencyFunds"));
+
+const RouteFallback = () => (
+  <div
+    style={{
+      minHeight: "100vh",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      background: "#2b060b",
+      color: "#fde68a",
+      fontWeight: 800,
+      fontSize: "1rem",
+    }}
+  >
+    Loading...
+  </div>
+);
 
 function App() {
   return (
@@ -63,6 +76,7 @@ function App() {
       <BrowserRouter>
         <ToastContainer />
         <Toaster position="top-right" reverseOrder={false} />
+        <Suspense fallback={<RouteFallback />}>
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/about" element={<AboutPage />} />
@@ -142,6 +156,7 @@ function App() {
             <Route index element={<Navigate to="/eventpartners/dashboard" replace />} />
           </Route>
         </Routes>
+        </Suspense>
       </BrowserRouter>
     </>
   );

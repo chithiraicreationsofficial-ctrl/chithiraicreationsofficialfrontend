@@ -2,6 +2,37 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://api.chithiraicreations.in" crossorigin />
+    <link rel="dns-prefetch" href="https://api.chithiraicreations.in" />
+    <script>
+      (function () {
+        try {
+          if (!/readyamamaey/i.test(location.pathname)) return;
+          var p = new URLSearchParams(location.search);
+          var a = p.get("a");
+          var b = p.get("booking_id") || (p.get("ticketId") && /^readyahmamae/i.test(p.get("ticketId")) ? p.get("ticketId") : null);
+          var base = /localhost|127\.0\.0\.1/.test(location.hostname)
+            ? "http://localhost:8000/api"
+            : "https://api.chithiraicreations.in/api";
+          var url = a
+            ? base + "/welcome2027/verify?a=" + encodeURIComponent(a)
+            : b
+            ? base + "/welcome2027/verify/" + encodeURIComponent(b)
+            : "";
+          if (url && typeof fetch === "function") {
+            window.__w27Prefetch = {
+              key: a || b,
+              promise: fetch(url, { mode: "cors", credentials: "omit" })
+                .then(function (r) {
+                  return r.json().catch(function () { return null; });
+                })
+                .catch(function () { return null; }),
+            };
+          }
+        } catch (_) {}
+      })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="/vite.png" />
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.4.0/css/font-awesome.min.css"> 
     <link rel="preconnect" href="https://fonts.googleapis.com">

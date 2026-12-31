@@ -35,8 +35,19 @@ export default function Manualverify() {
     setErrorMsg("");
 
     try {
+      const consumePrefetch = async (expectedKey) => {
+        const pf = window.__w27Prefetch;
+        if (!pf || pf.key !== expectedKey || !pf.promise) return null;
+        window.__w27Prefetch = null;
+        const json = await pf.promise;
+        return json?.success && json?.data?.booking ? json : null;
+      };
+
       if (encryptedParam) {
-        const res = await welcome2027API.verifyEncryptedPass(encryptedParam);
+        const prefetched = await consumePrefetch(encryptedParam);
+        const res = prefetched
+          ? { data: prefetched }
+          : await welcome2027API.verifyEncryptedPass(encryptedParam);
         if (res.data?.success && res.data.data?.booking) {
           const b = res.data.data.booking;
           setPassData(b);
@@ -51,7 +62,10 @@ export default function Manualverify() {
 
       if (bookingParam || (legacyParam && String(legacyParam).toLowerCase().startsWith("readyahmamae"))) {
         const idToLookup = bookingParam || legacyParam;
-        const res = await welcome2027API.verifyBooking(idToLookup);
+        const prefetched = await consumePrefetch(idToLookup);
+        const res = prefetched
+          ? { data: prefetched }
+          : await welcome2027API.verifyBooking(idToLookup);
         if (res.data?.success && res.data.data?.booking) {
           const b = res.data.data.booking;
           setPassData(b);

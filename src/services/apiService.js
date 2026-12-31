@@ -248,10 +248,32 @@ export const welcome2027API = {
     api.patch(`/welcome2027/registrations/${encodeURIComponent(bookingId)}/status`, payload),
   deleteRegistration: (bookingId) =>
     api.delete(`/welcome2027/registrations/${encodeURIComponent(bookingId)}`),
-  verifyBooking: (bookingId) =>
-    api.get(`/welcome2027/verify/${encodeURIComponent(bookingId)}`),
-  verifyEncryptedPass: (encryptedToken) =>
-    api.get(`/welcome2027/verify?a=${encodeURIComponent(encryptedToken)}`),
+  verifyBooking: async (bookingId) => {
+    const res = await fetch(
+      `${API_BASE_URL}/welcome2027/verify/${encodeURIComponent(bookingId)}`,
+      { mode: "cors", credentials: "omit" }
+    );
+    const data = await res.json();
+    if (!res.ok) {
+      const err = new Error(data?.message || "Failed to verify booking");
+      err.response = { status: res.status, data };
+      throw err;
+    }
+    return { data };
+  },
+  verifyEncryptedPass: async (encryptedToken) => {
+    const res = await fetch(
+      `${API_BASE_URL}/welcome2027/verify?a=${encodeURIComponent(encryptedToken)}`,
+      { mode: "cors", credentials: "omit" }
+    );
+    const data = await res.json();
+    if (!res.ok) {
+      const err = new Error(data?.message || "Failed to verify booking");
+      err.response = { status: res.status, data };
+      throw err;
+    }
+    return { data };
+  },
 };
 
 export default api;
