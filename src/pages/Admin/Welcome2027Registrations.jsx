@@ -383,7 +383,7 @@ export default function Welcome2027Registrations() {
           <small>Total Tickets</small>
           <strong>{stats.paidHeadcount || 0}</strong>
           <div className="w27-kpi-sub">
-            {stats.paidBookings || 0} Bookings • {stats.paidAdults || 0}A / {stats.paidKids || 0}K (Filtered: {filteredStats.paidHeadcount || 0})
+            {stats.paidBookings || 0} Bookings • {stats.paidAdults || 0}A • {stats.paidKids4To11 || 0} Paid Kids • {stats.paidBelow4Kids || 0} Free Kids (Filtered: {filteredStats.paidHeadcount || 0})
           </div>
         </div>
         <div className="w27-kpi-card">
