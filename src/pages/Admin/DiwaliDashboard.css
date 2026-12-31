@@ -188,9 +188,10 @@
 
 .metric-note {
   font-size: 0.74rem;
-  color: #9ca3af !important;
-  margin-top: 2px;
-  white-space: nowrap;
+  color: #6b7280 !important;
+  margin-top: 3px;
+  white-space: normal;
+  line-height: 1.35;
 }
 
 /* ========================================================

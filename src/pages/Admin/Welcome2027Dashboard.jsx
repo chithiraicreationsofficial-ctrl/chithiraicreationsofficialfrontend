@@ -203,7 +203,9 @@ export default function Welcome2027Dashboard() {
               {stats.paidHeadcount || 0}
             </span>
             <span className="metric-note">
-              {stats.paidBookings || 0} Bookings • {stats.paidAdults || 0} Adults • {stats.paidKids4To11 || 0} Paid Kids • {stats.paidBelow4Kids || 0} Free Kids
+              {stats.paidBookings || 0} Bookings • {stats.paidAdults || 0} Adults
+              <br />
+              {stats.paidKids4To11 || 0} Paid Kids • {stats.paidBelow4Kids || 0} Free Kids
             </span>
           </div>
         </div>
