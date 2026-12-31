@@ -346,9 +346,9 @@ export default function Manualverify() {
                 {isFreePassBooking && (
                   <span
                     className="mv-encrypted-tag"
-                    style={{ background: "#fee2e2", color: "#b91c1c", borderColor: "#fca5a5" }}
+                    style={{ background: "#dcfce7", color: "#15803d", borderColor: "#86efac" }}
                   >
-                    🎁 Free Pass (₹0)
+                    🎁 Influencer Pass / Free Pass
                   </span>
                 )}
               </div>
@@ -359,20 +359,42 @@ export default function Manualverify() {
               <div className="mv-count-box mv-total-split-box">
                 <small>Total Tickets ({passData.total_headcount})</small>
                 <div className="mv-split-cols">
-                  <div className="mv-split-col">
-                    <small style={{ color: "#15803d" }}>Paid Tickets</small>
-                    <strong style={{ color: "#15803d" }}>{paidTicketsCount}</strong>
+                  <div
+                    className="mv-split-col"
+                    style={
+                      isFreePassBooking
+                        ? { background: "#f8fafc", borderColor: "#e2e8f0" }
+                        : undefined
+                    }
+                  >
+                    <small style={{ color: isFreePassBooking ? "#64748b" : "#15803d" }}>
+                      Paid Tickets
+                    </small>
+                    <strong style={{ color: isFreePassBooking ? "#64748b" : "#15803d" }}>
+                      {paidTicketsCount}
+                    </strong>
                     <span>
                       {isFreePassBooking
-                        ? "Free Pass (₹0)"
+                        ? "Not Applicable"
                         : `${adultCount} Adult • ${paidKidsCount} Kids`}
                     </span>
                   </div>
-                  <div className="mv-split-col free-col">
-                    <small style={{ color: "#dc2626" }}>Free Tickets</small>
-                    <strong style={{ color: "#dc2626" }}>{freeTicketsCount}</strong>
+                  <div
+                    className="mv-split-col free-col"
+                    style={
+                      isFreePassBooking
+                        ? { background: "#ecfdf5", borderColor: "#86efac" }
+                        : undefined
+                    }
+                  >
+                    <small style={{ color: isFreePassBooking ? "#15803d" : "#dc2626" }}>
+                      {isFreePassBooking ? "Influencer / Free Pass" : "Free Tickets"}
+                    </small>
+                    <strong style={{ color: isFreePassBooking ? "#15803d" : "#dc2626" }}>
+                      {freeTicketsCount}
+                    </strong>
                     <span>
-                      {isFreePassBooking ? "Free Pass" : `${freeKidsCount} Free`}
+                      {isFreePassBooking ? "Influencer Pass / Free Pass" : `${freeKidsCount} Free`}
                     </span>
                   </div>
                 </div>
@@ -407,7 +429,9 @@ export default function Manualverify() {
             <p className="mv-gate-sub">
               Remaining:{" "}
               <strong>
-                {passData.adults_remaining} Adults, {paidKidsRemainingCount} Paid Kids, {freeKidsRemainingCount} Free Tickets
+                {isFreePassBooking
+                  ? `${passData.total_remaining} Influencer / Free Pass (${passData.adults_remaining} Adults, ${passData.kids_remaining} Kids)`
+                  : `${passData.adults_remaining} Adults, ${paidKidsRemainingCount} Paid Kids, ${freeKidsRemainingCount} Free Tickets`}
               </strong>
             </p>
 
